@@ -58,7 +58,6 @@
             --retro-black: #1A1A1A;
         }
 
-        /* 已修正：原本誤寫為 "- {"，已改回正確的萬用選擇器 "* {" */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -216,7 +215,7 @@
         }
 
         .progress-fill {
-            width: 37.5%; /* 已更新：6 / 16 = 37.5% */
+            width: 43.75%; /* 已更新：7 / 16 = 43.75% */
             height: 100%;
             background: linear-gradient(90deg, var(--pink-lavender), var(--reseda-green), var(--butter-yellow));
             border-right: 2px solid var(--vandyke);
@@ -292,6 +291,10 @@
         .menu-btn.unlocked.btn-6 { background: #F3EFEA; }
         .menu-btn.unlocked.btn-6 .btn-tag { color: #738779; }
 
+        /* Stage 07 專屬美式復古地圖配色 (Cerulean Blue / Sceptre Red) */
+        .menu-btn.unlocked.btn-7 { background: #eef6fa; }
+        .menu-btn.unlocked.btn-7 .btn-tag { color: #2A6F97; }
+
         .menu-btn.unlocked:hover {
             transform: translate(-4px, -4px);
             box-shadow: 10px 10px 0px var(--vandyke);
@@ -313,6 +316,10 @@
         /* Stage 06 Hover 莫蘭迪鼠尾草綠 */
         .menu-btn.unlocked.btn-6:hover { background: #8FA395; color: #ffffff; }
         .menu-btn.unlocked.btn-6:hover .btn-tag { color: #ffffff; }
+
+        /* Stage 07 Hover 美式復古天藍 */
+        .menu-btn.unlocked.btn-7:hover { background: #2A6F97; color: #F4EFE6; }
+        .menu-btn.unlocked.btn-7:hover .btn-tag { color: #F4EFE6; }
 
         .menu-btn.unlocked:active {
             transform: translate(2px, 2px);
@@ -443,7 +450,7 @@
         .bar-transition {
             transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        #pickone-modal input {
+        #pickone-modal input, #meme-modal input {
             user-select: text;
         }
 
@@ -480,7 +487,7 @@
                 <div class="progress-bar">
                     <div class="progress-fill"></div>
                 </div>
-                <span>6 / 16</span>
+                <span>7 / 16</span>
             </div>
         </header>
 
@@ -541,8 +548,16 @@
                 <div class="btn-title">Week 6-拍照二選一投票器</div>
             </a>
 
-            <!-- 按鈕 7 ~ 16 (未解鎖) -->
-            <div class="menu-btn locked"><div class="btn-tag"><span>STAGE 07</span><span class="lock-icon">🔒</span></div><div class="btn-title">Week 7-未解鎖任務</div></div>
+            <!-- 按鈕 7 (已解鎖：SnapMap 好友自拍足跡地圖) -->
+            <a href="w7/index.html" class="menu-btn unlocked btn-7">
+                <div class="btn-tag">
+                    <span>STAGE 07</span>
+                    <span>★ OPEN</span>
+                </div>
+                <div class="btn-title">Week 7-留下你的蹤跡 | 好友自拍足跡地圖</div>
+            </a>
+
+            <!-- 按鈕 8 ~ 16 (未解鎖) -->
             <div class="menu-btn locked"><div class="btn-tag"><span>STAGE 08</span><span class="lock-icon">🔒</span></div><div class="btn-title">Week 8-未解鎖任務</div></div>
             <div class="menu-btn locked"><div class="btn-tag"><span>STAGE 09</span><span class="lock-icon">🔒</span></div><div class="btn-title">Week 9-期中作品展</div></div>
             <div class="menu-btn locked"><div class="btn-tag"><span>STAGE 10</span><span class="lock-icon">🔒</span></div><div class="btn-title">Week 10-未解鎖任務</div></div>
@@ -651,8 +666,8 @@
 
                         <div id="meme-preview" class="relative w-full aspect-square md:min-h-[360px] max-h-[480px] bg-[#F6F6F6] border-4 border-[#1A1A1A] rounded-xl overflow-hidden flex items-center justify-center select-none">
                             <img id="meme-image" src="https://placehold.co/600x600/727272/FFFFFF?text=UPLOAD+YOUR+IMAGE" alt="Meme Background" class="w-full h-full object-contain pointer-events-none" />
-                            <div id="meme-top-text" class="absolute top-5 left-0 right-0 px-4 text-center font-meme meme-text-stroke pointer-events-none" style="font-size: 36px;">WHEN YOU CODE IN ONE FILE</div>
-                            <div id="meme-bottom-text" class="absolute bottom-5 left-0 right-0 px-4 text-center font-meme meme-text-stroke pointer-events-none" style="font-size: 36px;">AND IT WORKS PERFECTLY</div>
+                            <div id="meme-top-text" class="absolute top-[5%] left-0 right-0 px-4 text-center font-meme meme-text-stroke pointer-events-none" style="font-size: 36px;">WHEN YOU CODE IN ONE FILE</div>
+                            <div id="meme-bottom-text" class="absolute bottom-[5%] left-0 right-0 px-4 text-center font-meme meme-text-stroke pointer-events-none" style="font-size: 36px;">AND IT WORKS PERFECTLY</div>
                         </div>
                     </div>
                 </section>
@@ -662,49 +677,47 @@
     </div>
 
 
-   
-    </div>
+    <!-- ==========================================
+         STAGE 06 拍照二選一投票器 (MODAL 互動跳窗 - 已補全)
+         ========================================== -->
+    <div id="pickone-modal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-morandi-bg border-4 border-[#1A1A1A] rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 md:p-6 relative retro-box-shadow my-auto text-morandi-text">
 
-    <!-- 隱藏管理員提前開票 Modal -->
-    <div id="adminModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-[60] flex items-center justify-center p-4">
-        <div class="bg-morandi-card rounded-3xl max-w-xs w-full p-6 border-2 border-morandi-sand shadow-xl space-y-4 text-center">
-            <div class="w-12 h-12 rounded-full bg-morandi-clay/15 text-morandi-clay mx-auto flex items-center justify-center">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
+            <!-- 頂部導覽列 -->
+            <div class="w-full flex items-center justify-between mb-4 px-1">
+                <div class="flex items-center gap-2 cursor-pointer" onclick="resetToCreateMode()" title="建立新投票">
+                    <span class="w-3 h-3 rounded-full bg-morandi-sage inline-block"></span>
+                    <span class="w-3 h-3 rounded-full bg-morandi-clay inline-block -ml-1.5"></span>
+                    <h2 class="text-base md:text-lg font-bold tracking-wider text-morandi-text ml-1">
+                        PickOne <span class="text-xs font-normal text-morandi-muted">拍照二選一</span>
+                    </h2>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <button onclick="closePickOneModal()" class="bg-red-400 hover:bg-red-500 text-white text-xs font-bold px-2.5 py-1 rounded-lg border-2 border-[#1A1A1A] retro-button-shadow cursor-pointer ml-1">
+                        ✕ CLOSE
+                    </button>
+                </div>
             </div>
-            <div>
-                <h3 class="text-base font-bold text-morandi-text">房主隱藏控制台</h3>
-                <p class="text-xs text-morandi-muted mt-1">要立即鎖定此投票並公布開票結果嗎？</p>
-            </div>
-            <div class="flex gap-2 pt-1">
-                <button onclick="closeAdminModal()" class="flex-1 py-2.5 rounded-xl bg-white border border-morandi-sand text-xs font-medium text-morandi-muted cursor-pointer">
-                    取消
-                </button>
-                <button onclick="revealPoll()" class="flex-1 py-2.5 rounded-xl bg-morandi-clay text-white text-xs font-bold shadow-sm cursor-pointer">
-                    立即提前開票
-                </button>
+
+            <!-- 主卡片容器 -->
+            <div class="w-full bg-morandi-card rounded-3xl morandi-shadow border border-morandi-sand/80 p-5 md:p-6 text-center space-y-4">
+                <p class="text-sm text-morandi-muted">前往完整獨立頁面體驗拍照二選一投票器：</p>
+                <a href="w6/index.html" class="inline-block w-full py-3 rounded-2xl bg-morandi-sage hover:bg-morandi-sageDark text-white font-bold text-sm transition">
+                    前往 Week 6 完整頁面 ➔
+                </a>
             </div>
         </div>
     </div>
 
-    <!-- Toast 輕提示 -->
-    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-morandi-text text-white text-xs px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-[70] whitespace-nowrap">
-        提示訊息
-    </div>
-
 
     <!-- ==========================================
-         JAVASCRIPT 邏輯處理
+         JAVASCRIPT 互動控制邏輯
          ========================================== -->
     <script>
-        // ==========================================
-        // A. STAGE 03 迷因產生器邏輯
-        // ==========================================
+        // --- Stage 03: 迷因產生器 Modal 控制 ---
         function openMemeModal() {
             document.getElementById('meme-modal').classList.remove('hidden');
-            updateMemeStyles();
-            updateMemeText();
         }
 
         function closeMemeModal() {
@@ -713,20 +726,19 @@
 
         function handleImageUpload(event) {
             const file = event.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    document.getElementById('meme-image').src = e.target.result;
-                };
-                reader.readAsDataURL(file);
-            }
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('meme-image').src = e.target.result;
+            };
+            reader.readAsDataURL(file);
         }
 
         function updateMemeText() {
-            const topInput = document.getElementById('top-text-input').value;
-            const bottomInput = document.getElementById('bottom-text-input').value;
-            document.getElementById('meme-top-text').innerText = topInput;
-            document.getElementById('meme-bottom-text').innerText = bottomInput;
+            const topVal = document.getElementById('top-text-input').value;
+            const bottomVal = document.getElementById('bottom-text-input').value;
+            document.getElementById('meme-top-text').textContent = topVal;
+            document.getElementById('meme-bottom-text').textContent = bottomVal;
         }
 
         function updateMemeStyles() {
@@ -734,58 +746,41 @@
             const topPos = document.getElementById('top-pos-slider').value;
             const bottomPos = document.getElementById('bottom-pos-slider').value;
 
-            document.getElementById('font-size-val').innerText = fontSize + 'px';
-            document.getElementById('top-pos-val').innerText = topPos + '%';
-            document.getElementById('bottom-pos-val').innerText = bottomPos + '%';
+            document.getElementById('font-size-val').textContent = fontSize + 'px';
+            document.getElementById('top-pos-val').textContent = topPos + '%';
+            document.getElementById('bottom-pos-val').textContent = bottomPos + '%';
 
-            const topTextElem = document.getElementById('meme-top-text');
-            const bottomTextElem = document.getElementById('meme-bottom-text');
+            const topEl = document.getElementById('meme-top-text');
+            const bottomEl = document.getElementById('meme-bottom-text');
 
-            topTextElem.style.fontSize = fontSize + 'px';
-            bottomTextElem.style.fontSize = fontSize + 'px';
-            topTextElem.style.top = topPos + '%';
-            bottomTextElem.style.bottom = bottomPos + '%';
+            topEl.style.fontSize = fontSize + 'px';
+            bottomEl.style.fontSize = fontSize + 'px';
+            topEl.style.top = topPos + '%';
+            bottomEl.style.bottom = bottomPos + '%';
         }
 
         function downloadMeme(event) {
-            const memeContainer = document.getElementById('meme-preview');
-            const downloadBtn = event.currentTarget;
-            const originalBtnText = downloadBtn.innerHTML;
+            const previewEl = document.getElementById('meme-preview');
+            const btn = event.currentTarget;
+            const origText = btn.innerHTML;
+            btn.innerHTML = '<span>⏳ 產生圖片中...</span>';
+            btn.disabled = true;
 
-            downloadBtn.innerHTML = '<span>⏳ 產生中...</span>';
-            downloadBtn.disabled = true;
-
-            html2canvas(memeContainer, {
-                scale: 2,
-                useCORS: true,
-                backgroundColor: null
-            }).then(canvas => {
+            html2canvas(previewEl, { useCORS: true, scale: 2 }).then(canvas => {
                 const link = document.createElement('a');
-                link.download = 'my-vintage-meme.png';
+                link.download = 'vintage-meme.png';
                 link.href = canvas.toDataURL('image/png');
                 link.click();
-
-                downloadBtn.innerHTML = originalBtnText;
-                downloadBtn.disabled = false;
-            }).catch(err => {
-                console.error('下載失敗:', err);
-                downloadBtn.innerHTML = originalBtnText;
-                downloadBtn.disabled = false;
+            }).finally(() => {
+                btn.innerHTML = origText;
+                btn.disabled = false;
             });
         }
 
-
-        // ==========================================
-        // B. STAGE 06 拍照二選一投票器邏輯
-        // ==========================================
-        const GAS_API_URL = "https://script.google.com/macros/s/AKfycbz7rJTgKCkUjbAO43fVuvpF6sT2UQ2Vk_dmb1YtOPVPhNsgC2bRbw3mOuTNqy64rMuvxg/exec";
-
-        let base64ImgA = "";
-        let base64ImgB = "";
-        let currentPollId = null;
-        let currentPollData = null;
-        let countdownInterval = null;
-        let syncInterval = null;
-
-        function openPickOneModal() {
-            document.getElementById('pickone-modal').
+        // --- Stage 06 Modal 控制 ---
+        function closePickOneModal() {
+            document.getElementById('pickone-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
