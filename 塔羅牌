@@ -1,0 +1,3447 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>美式復古義大利式塔羅占卜館 | The Vintage Tarocchi Parlor</title>
+    <!-- 引入 Google Fonts：美式復古襯線體與繁體中文黑體/明體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================================
+           1. 1970s 美式復古色票與基礎排版設計系統 (Design Tokens)
+           ========================================================= */
+        :root {
+            --bg-parchment: #F4ECD8;
+            --bg-parchment-dark: #E6D8B8;
+            --ink-espresso: #2B2118;
+            --accent-burnt: #C85A32;
+            --accent-mustard: #D99B26;
+            --accent-forest: #3B5948;
+            --accent-terracotta: #A64B38;
+            --card-surface: #FAF4E6;
+            --shadow-ink: #2B2118;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-parchment);
+            color: var(--ink-espresso);
+            font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 復古做舊紙張顆粒紋理與邊緣暈影 */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.045;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9998;
+            box-shadow: inset 0 0 80px rgba(43, 33, 24, 0.16);
+        }
+
+        .font-display {
+            font-family: 'Cinzel', 'Playfair Display', serif;
+        }
+
+        .font-serif-tc {
+            font-family: 'Noto Serif TC', serif;
+        }
+
+        /* =========================================================
+           2. 美式復古雙線海報外框與卡片容器
+           ========================================================= */
+        .poster-wrapper {
+            max-width: 1200px;
+            margin: 1.25rem auto;
+            padding: 0.75rem;
+        }
+
+        .poster-outer-frame {
+            background-color: var(--bg-parchment);
+            border: 3px solid var(--ink-espresso);
+            border-radius: 18px;
+            padding: 6px;
+            box-shadow: 8px 8px 0px var(--ink-espresso);
+        }
+
+        .poster-inner-frame {
+            border: 1.5px solid var(--ink-espresso);
+            border-radius: 12px;
+            padding: 1.5rem 1.25rem 2rem;
+            position: relative;
+        }
+
+        @media (min-width: 768px) {
+            .poster-wrapper {
+                margin: 2rem auto;
+                padding: 0 1.5rem;
+            }
+            .poster-inner-frame {
+                padding: 2.25rem 2.5rem 2.75rem;
+            }
+        }
+
+        /* 頂部復古標語列 */
+        .top-marquee {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            border-bottom: 2px solid var(--ink-espresso);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1.5rem;
+            color: var(--ink-espresso);
+        }
+
+        .top-marquee .suits-tag {
+            color: var(--accent-forest);
+        }
+
+        /* 主標題區 */
+        .hero-header {
+            text-align: center;
+            margin-bottom: 1.65rem;
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background-color: rgba(217, 155, 38, 0.28);
+            border: 1.5px solid var(--ink-espresso);
+            border-radius: 999px;
+            padding: 0.28rem 0.95rem;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.65rem;
+        }
+
+        .hero-title-en {
+            font-family: 'Cinzel', 'Playfair Display', serif;
+            font-size: clamp(1.85rem, 5vw, 3.4rem);
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: 0.04em;
+            color: var(--ink-espresso);
+            text-transform: uppercase;
+        }
+
+        .hero-title-zh {
+            font-family: 'Noto Serif TC', serif;
+            font-size: clamp(1.3rem, 3vw, 1.85rem);
+            font-weight: 900;
+            color: var(--accent-burnt);
+            letter-spacing: 0.14em;
+            margin-top: 0.3rem;
+        }
+
+        /* 小巧精緻的月亮 Slogan 副標 */
+        .hero-slogan-mini {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            margin-top: 0.45rem;
+            padding: 0.18rem 0.75rem;
+            border-top: 1px solid rgba(43, 33, 24, 0.28);
+            border-bottom: 1px solid rgba(43, 33, 24, 0.28);
+            font-family: 'Noto Serif TC', serif;
+            font-size: 0.86rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            color: var(--accent-forest);
+        }
+
+        .hero-desc {
+            max-width: 800px;
+            margin: 0.75rem auto 0;
+            font-size: 0.93rem;
+            color: rgba(43, 33, 24, 0.88);
+        }
+
+        .hero-desc strong {
+            color: var(--accent-terracotta);
+            font-weight: 700;
+        }
+
+        /* =========================================================
+           3. 復古按鈕與三模式分頁導覽系統
+           ========================================================= */
+        .retro-btn {
+            cursor: pointer;
+            border: 2px solid var(--ink-espresso);
+            border-radius: 12px;
+            font-family: inherit;
+            font-weight: 700;
+            transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.15s ease;
+            box-shadow: 3px 3px 0px var(--ink-espresso);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        .retro-btn:hover:not(:disabled) {
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0px var(--ink-espresso);
+        }
+
+        .retro-btn:active:not(:disabled) {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px var(--ink-espresso);
+        }
+
+        .retro-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .main-nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.7rem;
+            margin-bottom: 1.65rem;
+        }
+
+        .nav-tab-btn {
+            padding: 0.65rem 1.2rem;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            background-color: var(--card-surface);
+            color: var(--ink-espresso);
+        }
+
+        .nav-tab-btn.active {
+            background-color: var(--ink-espresso);
+            color: var(--bg-parchment);
+        }
+
+        /* =========================================================
+           4. 情境問事諮詢面板（主題選擇 + 自訂問題 + 範例提示）
+           ========================================================= */
+        .consultation-panel {
+            background-color: rgba(230, 216, 184, 0.72);
+            border: 2px solid var(--ink-espresso);
+            border-radius: 16px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .panel-step-title {
+            font-size: 0.9rem;
+            font-weight: 900;
+            color: var(--ink-espresso);
+            margin-bottom: 0.65rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .detected-badge {
+            font-size: 0.76rem;
+            font-weight: 700;
+            background-color: var(--accent-forest);
+            color: var(--bg-parchment);
+            padding: 0.2rem 0.7rem;
+            border-radius: 999px;
+        }
+
+        /* 主題選擇膠囊列 */
+        .topic-pills-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+            margin-bottom: 1rem;
+        }
+
+        .topic-pill {
+            padding: 0.5rem 0.95rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            background-color: var(--card-surface);
+            color: var(--ink-espresso);
+        }
+
+        .topic-pill.active {
+            background-color: var(--accent-burnt);
+            color: var(--bg-parchment);
+        }
+
+        /* 問題輸入與抽牌動作列 */
+        .question-action-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.85rem;
+            align-items: center;
+        }
+
+        @media (min-width: 880px) {
+            .question-action-grid {
+                grid-template-columns: 1.45fr auto;
+            }
+        }
+
+        .question-input-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .question-input {
+            width: 100%;
+            background-color: var(--card-surface);
+            border: 2px solid var(--ink-espresso);
+            border-radius: 12px;
+            padding: 0.72rem 0.95rem;
+            font-size: 0.94rem;
+            font-family: inherit;
+            color: var(--ink-espresso);
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .question-input:focus {
+            border-color: var(--accent-burnt);
+            box-shadow: 0 0 0 3px rgba(200, 90, 50, 0.2);
+        }
+
+        .sample-chips-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.76rem;
+        }
+
+        .sample-chip {
+            cursor: pointer;
+            background-color: rgba(250, 244, 230, 0.85);
+            border: 1px solid rgba(43, 33, 24, 0.45);
+            border-radius: 999px;
+            padding: 0.22rem 0.65rem;
+            font-size: 0.75rem;
+            color: var(--ink-espresso);
+            font-family: inherit;
+            transition: background-color 0.15s, transform 0.12s;
+        }
+
+        .sample-chip:hover {
+            background-color: var(--accent-mustard);
+            transform: translateY(-1px);
+        }
+
+        .action-btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+            justify-content: flex-start;
+        }
+
+        @media (min-width: 880px) {
+            .action-btn-group {
+                justify-content: flex-end;
+            }
+        }
+
+        .btn-primary-draw {
+            background-color: var(--accent-forest);
+            color: var(--bg-parchment);
+            padding: 0.82rem 1.35rem;
+            font-size: 0.98rem;
+        }
+
+        .btn-mustard {
+            background-color: var(--accent-mustard);
+            color: var(--ink-espresso);
+            padding: 0.82rem 1.1rem;
+            font-size: 0.88rem;
+        }
+
+        .btn-secondary {
+            background-color: var(--card-surface);
+            color: var(--ink-espresso);
+            padding: 0.82rem 1.1rem;
+            font-size: 0.88rem;
+        }
+
+        /* 狀態橫幅 */
+        .status-banner {
+            text-align: center;
+            background-color: rgba(59, 89, 72, 0.13);
+            border: 1.5px solid rgba(59, 89, 72, 0.4);
+            color: var(--accent-forest);
+            font-weight: 700;
+            font-size: 0.92rem;
+            padding: 0.65rem 1rem;
+            border-radius: 10px;
+            margin-bottom: 1.75rem;
+        }
+
+        /* =========================================================
+           5. 牌桌、洗牌動畫與 3D 翻轉塔羅牌樣式
+           ========================================================= */
+        .table-area {
+            min-height: 380px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .deck-visual {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.35rem 0;
+        }
+
+        .deck-stack {
+            position: relative;
+            width: 210px;
+            height: 320px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .deck-stack:hover {
+            transform: scale(1.04);
+        }
+
+        .deck-layer-1 {
+            position: absolute;
+            inset: 0;
+            background-color: var(--accent-burnt);
+            border: 2px solid var(--ink-espresso);
+            border-radius: 16px;
+            transform: rotate(-6deg) translateX(-10px);
+        }
+
+        .deck-layer-2 {
+            position: absolute;
+            inset: 0;
+            background-color: var(--accent-mustard);
+            border: 2px solid var(--ink-espresso);
+            border-radius: 16px;
+            transform: rotate(4deg) translateX(9px);
+        }
+
+        .deck-top-card {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background-color: var(--accent-forest);
+            border: 3px solid var(--ink-espresso);
+            border-radius: 16px;
+            box-shadow: 6px 6px 0px var(--ink-espresso);
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        @keyframes shuffleWobble {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            20% { transform: translateX(-16px) rotate(-6deg); }
+            40% { transform: translateX(16px) rotate(6deg); }
+            60% { transform: translateX(-12px) rotate(-4deg); }
+            80% { transform: translateX(12px) rotate(4deg); }
+        }
+
+        .shuffling .deck-stack {
+            animation: shuffleWobble 0.45s ease-in-out infinite;
+        }
+
+        .deck-hint {
+            margin-top: 1.25rem;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--ink-espresso);
+            letter-spacing: 0.05em;
+            text-align: center;
+        }
+
+        /* 三牌陣網格 */
+        .spread-grid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.75rem;
+        }
+
+        @media (min-width: 820px) {
+            .spread-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1.5rem;
+            }
+        }
+
+        .card-slot {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .slot-header {
+            text-align: center;
+            margin-bottom: 0.85rem;
+        }
+
+        .slot-badge {
+            display: inline-block;
+            background-color: var(--ink-espresso);
+            color: var(--bg-parchment);
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 0.3rem 0.95rem;
+            border-radius: 999px;
+            letter-spacing: 0.04em;
+        }
+
+        .slot-sub {
+            font-size: 0.78rem;
+            color: rgba(43, 33, 24, 0.8);
+            margin-top: 0.35rem;
+            font-weight: 500;
+        }
+
+        /* 3D 翻轉容器 */
+        .card-scene {
+            width: 245px;
+            height: 390px;
+            perspective: 1100px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+            transform-style: preserve-3d;
+        }
+
+        .card-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border: 3px solid var(--ink-espresso);
+            border-radius: 16px;
+            box-shadow: 5px 5px 0px var(--ink-espresso);
+            overflow: hidden;
+        }
+
+        .card-back {
+            background-color: var(--accent-forest);
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .flip-prompt-pill {
+            position: absolute;
+            bottom: 18px;
+            background-color: rgba(43, 33, 24, 0.92);
+            color: var(--bg-parchment);
+            border: 1.5px solid var(--accent-mustard);
+            padding: 0.25rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+
+        .card-front {
+            background-color: var(--card-surface);
+            transform: rotateY(180deg);
+            padding: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-front-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid var(--ink-espresso);
+            padding-bottom: 0.4rem;
+        }
+
+        .card-numeral {
+            font-family: 'Cinzel', serif;
+            font-weight: 900;
+            font-size: 0.95rem;
+            color: var(--ink-espresso);
+        }
+
+        .orientation-pill {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 0.15rem 0.5rem;
+            border-radius: 6px;
+            letter-spacing: 0.04em;
+        }
+
+        .orientation-pill.upright {
+            background-color: var(--accent-forest);
+            color: var(--bg-parchment);
+        }
+
+        .orientation-pill.reversed {
+            background-color: var(--accent-terracotta);
+            color: var(--bg-parchment);
+        }
+
+        .card-art-frame {
+            flex: 1;
+            margin: 0.55rem 0;
+            border: 1.5px solid rgba(43, 33, 24, 0.45);
+            border-radius: 10px;
+            background-color: rgba(230, 216, 184, 0.4);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-art-inner {
+            width: 100%;
+            height: 100%;
+            transition: transform 0.3s ease;
+        }
+
+        .card-art-inner.is-reversed {
+            transform: rotate(180deg);
+        }
+
+        .card-front-bottom {
+            text-align: center;
+            border-top: 2px solid var(--ink-espresso);
+            padding-top: 0.45rem;
+        }
+
+        .card-title-zh {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 1.15rem;
+            font-weight: 900;
+            line-height: 1.2;
+        }
+
+        .card-title-it {
+            font-family: 'Cinzel', serif;
+            font-size: 0.66rem;
+            font-weight: 700;
+            color: rgba(43, 33, 24, 0.72);
+            letter-spacing: 0.06em;
+            margin-top: 2px;
+        }
+
+        .card-event-chip {
+            margin-top: 0.35rem;
+            background-color: rgba(217, 155, 38, 0.38);
+            border: 1px solid rgba(43, 33, 24, 0.45);
+            border-radius: 6px;
+            padding: 0.2rem 0.45rem;
+            font-size: 0.75rem;
+            font-weight: 900;
+            color: var(--accent-forest);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* =========================================================
+           6. 單牌白話解讀卡片區（牌的意思 + 可能會發生什麼事 + 明確建議）
+           ========================================================= */
+        .section-divider {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            margin-bottom: 1.35rem;
+        }
+
+        .section-divider-line {
+            height: 2px;
+            flex: 1;
+            background-color: var(--ink-espresso);
+        }
+
+        .section-divider-title {
+            font-family: 'Noto Serif TC', serif;
+            font-size: clamp(1.12rem, 2.5vw, 1.48rem);
+            font-weight: 900;
+            text-align: center;
+            color: var(--ink-espresso);
+        }
+
+        .readings-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+            margin-bottom: 2.25rem;
+        }
+
+        @media (min-width: 860px) {
+            .readings-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .reading-placeholder {
+            border: 2px dashed rgba(43, 33, 24, 0.38);
+            border-radius: 14px;
+            padding: 2rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 280px;
+            background-color: rgba(230, 216, 184, 0.25);
+            color: rgba(43, 33, 24, 0.55);
+        }
+
+        .reading-card {
+            background-color: var(--card-surface);
+            border: 2px solid var(--ink-espresso);
+            border-radius: 14px;
+            box-shadow: 4px 4px 0px var(--ink-espresso);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .reading-card-header {
+            padding: 0.65rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.4rem;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--bg-parchment);
+        }
+
+        .reading-card-header.upright {
+            background-color: var(--accent-forest);
+        }
+
+        .reading-card-header.reversed {
+            background-color: var(--accent-terracotta);
+        }
+
+        .reading-card-body {
+            padding: 1.15rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .reading-card-title {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 1.28rem;
+            font-weight: 900;
+            color: var(--ink-espresso);
+        }
+
+        .reading-card-meta {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--accent-forest);
+            margin-top: 2px;
+        }
+
+        .meaning-box {
+            background-color: rgba(230, 216, 184, 0.55);
+            border-left: 4px solid var(--accent-forest);
+            border-radius: 0 10px 10px 0;
+            padding: 0.75rem 0.85rem;
+        }
+
+        .meaning-label {
+            font-size: 0.8rem;
+            font-weight: 900;
+            color: var(--accent-forest);
+            margin-bottom: 0.25rem;
+        }
+
+        .meaning-text {
+            font-size: 0.91rem;
+            font-weight: 700;
+            color: var(--ink-espresso);
+            line-height: 1.55;
+        }
+
+        .events-box {
+            background-color: rgba(217, 155, 38, 0.2);
+            border-left: 4px solid var(--accent-burnt);
+            border-radius: 0 10px 10px 0;
+            padding: 0.75rem 0.85rem;
+        }
+
+        .events-label {
+            font-size: 0.8rem;
+            font-weight: 900;
+            color: var(--accent-terracotta);
+            margin-bottom: 0.35rem;
+        }
+
+        .events-list {
+            padding-left: 1.2rem;
+            font-size: 0.87rem;
+            color: var(--ink-espresso);
+            display: flex;
+            flex-direction: column;
+            gap: 0.38rem;
+        }
+
+        .reading-card-footer {
+            background-color: rgba(230, 216, 184, 0.55);
+            border-top: 1.5px solid rgba(43, 33, 24, 0.2);
+            padding: 0.72rem 1.15rem;
+            font-size: 0.83rem;
+            color: var(--ink-espresso);
+        }
+
+        /* =========================================================
+           7. 月亮給你的綜合解答框（三張全開後顯示）
+           ========================================================= */
+        .summary-banner {
+            background-color: var(--accent-forest);
+            color: var(--bg-parchment);
+            border: 3px solid var(--ink-espresso);
+            border-radius: 16px;
+            box-shadow: 6px 6px 0px var(--ink-espresso);
+            padding: 1.5rem;
+            margin-bottom: 2.25rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @media (min-width: 768px) {
+            .summary-banner {
+                padding: 2rem;
+            }
+        }
+
+        .summary-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            border-bottom: 1.5px solid rgba(244, 236, 216, 0.25);
+            padding-bottom: 1rem;
+            margin-bottom: 1.15rem;
+        }
+
+        .summary-kicker {
+            font-family: 'Cinzel', serif;
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            color: var(--accent-mustard);
+        }
+
+        .summary-heading {
+            font-family: 'Noto Serif TC', serif;
+            font-size: clamp(1.25rem, 3vw, 1.7rem);
+            font-weight: 900;
+            margin-top: 0.2rem;
+        }
+
+        .lucky-badge {
+            background-color: var(--accent-burnt);
+            color: var(--bg-parchment);
+            border: 1.5px solid rgba(244, 236, 216, 0.45);
+            padding: 0.35rem 0.95rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .summary-body {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .summary-trend {
+            color: var(--accent-mustard);
+            font-weight: 900;
+            font-size: 1.04rem;
+        }
+
+        .action-callout {
+            margin-top: 1.25rem;
+            background-color: var(--bg-parchment);
+            color: var(--ink-espresso);
+            border: 2px solid var(--ink-espresso);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+        }
+
+        .action-callout-title {
+            font-weight: 900;
+            color: var(--accent-terracotta);
+            font-size: 0.95rem;
+            margin-bottom: 0.35rem;
+        }
+
+        /* =========================================================
+           8. 整月 30 天互動日曆區塊
+           ========================================================= */
+        .calendar-section {
+            border-top: 2px solid var(--ink-espresso);
+            padding-top: 2rem;
+            margin-top: 1rem;
+        }
+
+        .calendar-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .day-viewer {
+            background-color: rgba(217, 155, 38, 0.24);
+            border: 2px solid var(--ink-espresso);
+            border-radius: 16px;
+            box-shadow: 4px 4px 0px var(--ink-espresso);
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .day-viewer-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.65rem;
+            border-bottom: 1.5px solid rgba(43, 33, 24, 0.2);
+            padding-bottom: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        .day-viewer-badges {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .day-viewer-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.9rem;
+        }
+
+        @media (min-width: 820px) {
+            .day-viewer-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .viewer-panel {
+            background-color: var(--card-surface);
+            border: 1.5px solid rgba(43, 33, 24, 0.45);
+            border-radius: 12px;
+            padding: 0.95rem;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.65rem;
+        }
+
+        @media (min-width: 540px) {
+            .calendar-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+        }
+
+        @media (min-width: 960px) {
+            .calendar-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+
+        .day-cell {
+            cursor: pointer;
+            background-color: var(--card-surface);
+            color: var(--ink-espresso);
+            border: 2px solid var(--ink-espresso);
+            border-radius: 12px;
+            box-shadow: 3px 3px 0px var(--ink-espresso);
+            padding: 0.65rem 0.6rem;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 102px;
+            transition: transform 0.14s ease, background-color 0.14s ease;
+            font-family: inherit;
+        }
+
+        .day-cell:hover {
+            background-color: rgba(217, 155, 38, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .day-cell.selected {
+            background-color: var(--accent-burnt);
+            color: var(--bg-parchment);
+            transform: scale(1.03);
+        }
+
+        .day-cell-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            font-weight: 900;
+        }
+
+        .day-cell-card {
+            font-size: 0.84rem;
+            font-weight: 900;
+            margin: 0.3rem 0;
+            line-height: 1.25;
+        }
+
+        .day-cell-tag {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.18rem 0.4rem;
+            border-radius: 6px;
+            text-align: center;
+            background-color: rgba(59, 89, 72, 0.15);
+            color: var(--accent-forest);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .day-cell-tag.rev {
+            background-color: rgba(166, 75, 56, 0.16);
+            color: var(--accent-terracotta);
+        }
+
+        .day-cell.selected .day-cell-tag {
+            background-color: var(--bg-parchment);
+            color: var(--ink-espresso);
+        }
+
+        /* =========================================================
+           9. 56張義大利四花色牌典圖鑑區
+           ========================================================= */
+        .codex-intro {
+            background-color: var(--accent-forest);
+            color: var(--bg-parchment);
+            border: 2px solid var(--ink-espresso);
+            border-radius: 16px;
+            box-shadow: 4px 4px 0px var(--ink-espresso);
+            padding: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .suits-overview-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+            margin-top: 0.85rem;
+        }
+
+        @media (min-width: 768px) {
+            .suits-overview-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .suit-info-box {
+            background-color: rgba(244, 236, 216, 0.12);
+            border: 1px solid rgba(244, 236, 216, 0.25);
+            border-radius: 10px;
+            padding: 0.8rem;
+            font-size: 0.8rem;
+        }
+
+        .codex-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+
+        .filter-btn {
+            padding: 0.48rem 0.85rem;
+            font-size: 0.82rem;
+            background-color: var(--card-surface);
+            color: var(--ink-espresso);
+        }
+
+        .filter-btn.active {
+            background-color: var(--accent-burnt);
+            color: var(--bg-parchment);
+        }
+
+        .codex-topic-btn {
+            padding: 0.48rem 0.9rem;
+            font-size: 0.82rem;
+            background-color: var(--accent-mustard);
+            color: var(--ink-espresso);
+        }
+
+        .codex-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        @media (min-width: 820px) {
+            .codex-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .codex-item {
+            background-color: var(--card-surface);
+            border: 2px solid var(--ink-espresso);
+            border-radius: 14px;
+            box-shadow: 4px 4px 0px var(--ink-espresso);
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        @media (min-width: 480px) {
+            .codex-item {
+                flex-direction: row;
+                align-items: flex-start;
+            }
+        }
+
+        .codex-thumb {
+            width: 86px;
+            height: 118px;
+            flex-shrink: 0;
+            border: 2px solid var(--ink-espresso);
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: rgba(230, 216, 184, 0.5);
+            margin: 0 auto;
+        }
+
+        @media (min-width: 480px) {
+            .codex-thumb {
+                margin: 0;
+            }
+        }
+
+        .codex-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* 頁尾 */
+        .poster-footer {
+            margin-top: 2.25rem;
+            padding-top: 1.15rem;
+            border-top: 2px solid var(--ink-espresso);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 0.5rem;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: rgba(43, 33, 24, 0.75);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="poster-wrapper">
+        <div class="poster-outer-frame">
+            <main class="poster-inner-frame">
+                
+                <!-- 頂部復古標語列 -->
+                <div class="top-marquee">
+                    <span>✦ EST. 1974 • VINTAGE TAROCCHI PARLOR</span>
+                    <span class="suits-tag">4 ITALIAN SUITS • 56 PURE CARDS</span>
+                    <span>SPADE • BASTONI • COPPE • DENARI ✦</span>
+                </div>
+
+                <!-- 標題區與小巧月亮 Slogan -->
+                <header class="hero-header">
+                    <div class="hero-pill">
+                        <span>✧ 義大利式四花色塔羅（56 張純粹牌組）✧</span>
+                    </div>
+                    <h1 class="hero-title-en">THE VINTAGE TAROCCHI</h1>
+                    <h2 class="hero-title-zh">紙月亮</h2>
+                    <div class="hero-slogan-mini" aria-label="Slogan：把說不出口的心事，交給月亮">
+                        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                            <path d="M10.5 2.2A5.8 5.8 0 1 0 13.8 11.5A4.6 4.6 0 1 1 10.5 2.2Z" fill="#D99B26" stroke="#2B2118" stroke-width="1.2"/>
+                        </svg>
+                        <span>把說不出口的心事，交給月亮</span>
+                        <span style="font-size: 0.7rem; color: var(--accent-burnt);">✦</span>
+                    </div>
+                    <p class="hero-desc">
+                        嚴格採用純粹義大利四套花色：<strong>劍（理智・溝通）、權杖（行動・工作）、杯子（感情・人際）、金幣（金錢・現實）</strong>，每套皆以<strong>國王、王后、騎士、武士</strong>為首，搭配 1–10 點數牌。系統會<strong>依據你問的問題與主題</strong>，直接白話告訴你<strong>「這張牌的意思」</strong>與<strong>「可能會發生什麼事」</strong>。
+                    </p>
+                </header>
+
+                <!-- 三模式主功能分頁導覽 -->
+                <nav class="main-nav" aria-label="主功能切換">
+                    <button id="tabDailyBtn" class="retro-btn nav-tab-btn active" onclick="switchAppMode('daily')">
+                        <span>☀</span> 今日三牌陣占卜
+                    </button>
+                    <button id="tabMonthlyBtn" class="retro-btn nav-tab-btn" onclick="switchAppMode('monthly')">
+                        <span>☾</span> 整月 30 天運勢日曆
+                    </button>
+                    <button id="tabCodexBtn" class="retro-btn nav-tab-btn" onclick="switchAppMode('codex')">
+                        <span>📖</span> 56張義大利四花色牌典
+                    </button>
+                </nav>
+
+                <!-- =========================================================
+                     占卜主區（今日三牌陣 & 整月 30 天日曆共用）
+                     ========================================================= -->
+                <div id="oracleTabView">
+                    
+                    <!-- 情境問事諮詢面板 -->
+                    <section class="consultation-panel">
+                        <div class="panel-step-title">
+                            <span>✦ 第一步：選擇你想問的主題，或直接寫下你的心事</span>
+                            <span id="activeTopicIndicator" class="detected-badge">目前解讀視角：整體運勢</span>
+                        </div>
+
+                        <!-- 主題快速選擇膠囊 -->
+                        <div class="topic-pills-row" role="group" aria-label="占卜主題選擇">
+                            <button id="topic-auto" class="retro-btn topic-pill active" onclick="selectTopic('auto')">✨ 自動判斷問題</button>
+                            <button id="topic-general" class="retro-btn topic-pill" onclick="selectTopic('general')">🌟 整體運勢</button>
+                            <button id="topic-love" class="retro-btn topic-pill" onclick="selectTopic('love')">💕 感情桃花</button>
+                            <button id="topic-wealth" class="retro-btn topic-pill" onclick="selectTopic('wealth')">💰 財運金錢</button>
+                            <button id="topic-career" class="retro-btn topic-pill" onclick="selectTopic('career')">💼 工作事業</button>
+                        </div>
+
+                        <!-- 問題輸入框 + 範例問題 + 抽牌按鈕 -->
+                        <div class="question-action-grid">
+                            <div class="question-input-wrap">
+                                <input type="text" id="userQuestion" class="question-input" oninput="handleQuestionInput()" placeholder="在這裡輸入你想問的事（例如：最近和曖昧對象有機會在一起嗎？ / 這個月財運如何？）">
+                                <div class="sample-chips-row">
+                                    <span style="font-weight:700;color:var(--accent-forest);">範例心事：</span>
+                                    <button type="button" class="sample-chip" onclick="applySampleQuestion('love', '最近和曖昧對象有機會在一起嗎？他心裡怎麼想？')">💕 曖昧對象有機會嗎？</button>
+                                    <button type="button" class="sample-chip" onclick="applySampleQuestion('wealth', '這個月財運如何？適合投資或買大東西嗎？')">💰 財運與花錢建議？</button>
+                                    <button type="button" class="sample-chip" onclick="applySampleQuestion('career', '下週工作提案會順利嗎？主管對我怎麼看？')">💼 工作提案會順利嗎？</button>
+                                    <button type="button" class="sample-chip" onclick="applySampleQuestion('general', '今天整體運勢如何？有什麼需要注意的事？')">🌟 今天會發生什麼事？</button>
+                                </div>
+                            </div>
+
+                            <div class="action-btn-group">
+                                <button id="drawBtn" class="retro-btn btn-primary-draw" onclick="startDivination()">
+                                    <span>✦</span>
+                                    <span id="drawBtnText">洗牌並抽出三張牌</span>
+                                </button>
+                                <button id="revealAllBtn" class="retro-btn btn-mustard hidden" onclick="revealAllCards()">
+                                    ✨ 一鍵全開
+                                </button>
+                                <button id="resetBtn" class="retro-btn btn-secondary hidden" onclick="resetBoard()">
+                                    ↻ 重新抽牌
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 狀態提示橫幅 -->
+                    <div id="statusBanner" class="status-banner" role="status">
+                        請選擇主題或輸入心事，然後點擊「洗牌並抽出三張牌」，月亮將依照你的問題給予明確解答。
+                    </div>
+
+                    <!-- 牌桌區域：疊牌洗牌區 & 三牌陣展示區 -->
+                    <section id="tableArea" class="table-area">
+                        <div id="deckVisual" class="deck-visual">
+                            <div id="deckStack" class="deck-stack" onclick="startDivination()" title="點擊洗牌並抽牌">
+                                <div class="deck-layer-1"></div>
+                                <div class="deck-layer-2"></div>
+                                <div id="topDeckCard" class="deck-top-card"></div>
+                            </div>
+                            <p id="deckHint" class="deck-hint">▲ 點擊 56 張義大利四花色牌組或上方按鈕進行洗牌 ▲</p>
+                        </div>
+
+                        <!-- 抽出的三張牌陣容器 -->
+                        <div id="spreadContainer" class="spread-grid hidden"></div>
+                    </section>
+
+                    <!-- 單牌白話解讀區（依所問問題與主題動態生成） -->
+                    <section id="individualReadingsSection" class="hidden">
+                        <div class="section-divider">
+                            <div class="section-divider-line"></div>
+                            <h3 id="readingsSectionTitle" class="section-divider-title">✦ 針對你的問題：牌義白話解說 ＆ 可能會發生的事 ✦</h3>
+                            <div class="section-divider-line"></div>
+                        </div>
+                        <div id="individualReadingsList" class="readings-grid"></div>
+                    </section>
+
+                    <!-- 月亮給你的綜合解答（三張全開後顯示） -->
+                    <section id="summarySection" class="summary-banner hidden">
+                        <div class="summary-top">
+                            <div>
+                                <div class="summary-kicker">MOONLIGHT PERSONALIZED TAROCCHI ANSWER</div>
+                                <h3 id="summaryTitle" class="summary-heading">🌙 月亮給你的綜合解答</h3>
+                            </div>
+                            <div id="luckyBadge" class="lucky-badge">幸運色：焦糖烈橘 • 幸運數：7</div>
+                        </div>
+                        <div id="summaryContent" class="summary-body"></div>
+                        <div class="action-callout">
+                            <div id="actionAdviceTitle" class="action-callout-title">💡 給你的明確行動建議</div>
+                            <p id="actionAdviceText" style="font-size: 0.94rem; font-weight: 500;"></p>
+                        </div>
+                    </section>
+
+                    <!-- 整月 30 天運勢互動日曆區（僅在整月模式顯示） -->
+                    <section id="monthlyCalendarSection" class="calendar-section hidden">
+                        <div class="calendar-header">
+                            <span class="hero-pill" style="background-color: var(--accent-burnt); color: var(--bg-parchment);">
+                                30-DAY CONTEXT-AWARE EVENT CALENDAR
+                            </span>
+                            <h3 id="calendarMainTitle" class="section-divider-title" style="margin-top: 0.25rem;">本月 30 天每日運勢與事件預測日曆</h3>
+                            <p style="font-size: 0.88rem; color: rgba(43,33,24,0.82); margin-top: 0.3rem;">
+                                點擊下方任一天（Day 1 ~ Day 30），直接查看針對你所問主題的<strong>【這張牌的意思】</strong>與<strong>【這天可能會發生什麼事】</strong>！
+                            </p>
+                        </div>
+
+                        <!-- 選中日期的詳細運勢檢視器 -->
+                        <div id="selectedDayViewer" class="day-viewer">
+                            <div class="day-viewer-top">
+                                <div class="day-viewer-badges">
+                                    <span id="viewerDayBadge" class="slot-badge">DAY 01</span>
+                                    <span id="viewerPhaseTag" class="orientation-pill upright">上旬 • 月首局勢期</span>
+                                    <span id="viewerCardRef" style="font-size: 0.9rem; font-weight: 900; color: var(--accent-terracotta);">
+                                        當日牌卡：金幣國王（正位）
+                                    </span>
+                                </div>
+                                <div id="viewerEnergyStars" style="font-size: 0.88rem; font-weight: 900; color: var(--accent-burnt);">
+                                    運勢指數：★★★★☆
+                                </div>
+                            </div>
+
+                            <div class="day-viewer-grid">
+                                <div class="viewer-panel">
+                                    <div class="meaning-label">📌 【這張牌的意思】</div>
+                                    <p id="viewerMeaning" class="meaning-text"></p>
+                                </div>
+                                <div class="viewer-panel">
+                                    <div class="events-label">⚡ 【這天可能會發生什麼事】</div>
+                                    <ul id="viewerEventsList" class="events-list"></ul>
+                                </div>
+                                <div class="viewer-panel">
+                                    <div class="meaning-label" style="color: var(--ink-espresso);">💡 【給你的明確建議】</div>
+                                    <p id="viewerLuckyTip" class="meaning-text" style="color: var(--accent-forest);"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 30 天日曆格子網格 -->
+                        <div id="calendarGrid" class="calendar-grid"></div>
+                    </section>
+                </div>
+
+                <!-- =========================================================
+                     分頁三：56張義大利四花色牌典
+                     ========================================================= -->
+                <div id="codexTabView" class="hidden">
+                    <section class="codex-intro">
+                        <h3 class="font-serif-tc" style="font-size: 1.28rem; font-weight: 900; color: var(--accent-mustard);">
+                            🏛️ 義大利式四花色（56 張）規格：每套皆以「國王、王后、騎士、武士」為首，接 1–10 點數牌
+                        </h3>
+                        <div class="suits-overview-grid">
+                            <div class="suit-info-box">
+                                <strong style="color: var(--accent-mustard); display: block; margin-bottom: 4px;">⚔️ 劍（Spade • 14張）</strong>
+                                <span>管<strong>理性、溝通、決定與衝突</strong>。代表講清楚、做決斷或提防口角壓力。</span>
+                            </div>
+                            <div class="suit-info-box">
+                                <strong style="color: var(--accent-mustard); display: block; margin-bottom: 4px;">🪄 權杖（Bastoni • 14張）</strong>
+                                <span>管<strong>行動、工作、衝勁與新計畫</strong>。代表事情動起來、忙碌推進或突破。</span>
+                            </div>
+                            <div class="suit-info-box">
+                                <strong style="color: var(--accent-mustard); display: block; margin-bottom: 4px;">🏆 杯子（Coppe • 14張）</strong>
+                                <span>管<strong>感情、人際、聚會與情緒感受</strong>。直接反映桃花、互動溫度與心情起伏。</span>
+                            </div>
+                            <div class="suit-info-box">
+                                <strong style="color: var(--accent-mustard); display: block; margin-bottom: 4px;">🪙 金幣（Denari • 14張）</strong>
+                                <span>管<strong>金錢、物質、工作成果與現實生活</strong>。最直接反映荷包收支與實際收穫。</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 花色篩選與主題切換 -->
+                    <div class="codex-controls">
+                        <div class="filter-group">
+                            <button id="filter-all" class="retro-btn filter-btn active" onclick="filterCodex('all')">全部 56 張</button>
+                            <button id="filter-spade" class="retro-btn filter-btn" onclick="filterCodex('spade')">⚔️ 劍 (14)</button>
+                            <button id="filter-bastoni" class="retro-btn filter-btn" onclick="filterCodex('bastoni')">🪄 權杖 (14)</button>
+                            <button id="filter-coppe" class="retro-btn filter-btn" onclick="filterCodex('coppe')">🏆 杯子 (14)</button>
+                            <button id="filter-denari" class="retro-btn filter-btn" onclick="filterCodex('denari')">🪙 金幣 (14)</button>
+                        </div>
+                        <button id="codexTopicCycleBtn" class="retro-btn codex-topic-btn" onclick="cycleCodexTopic()">
+                            🔍 牌典解讀視角：整體運勢（點擊切換 感情/財運/工作）
+                        </button>
+                    </div>
+
+                    <div id="codexGrid" class="codex-grid"></div>
+                </div>
+
+                <!-- 頁尾復古版權宣告 -->
+                <footer class="poster-footer">
+                    <span>✦ THE VINTAGE TAROCCHI PARLOR • PURE 56-CARD ITALIAN 4-SUIT DECK ✦</span>
+                    <span>把說不出口的心事，交給月亮 • CONTEXT-AWARE FORTUNE GUIDE</span>
+                </footer>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 狀態管理與主題動態定位定義
+        // ==========================================
+        let appMode = 'daily'; // 'daily' | 'monthly' | 'codex'
+        let selectedTopicMode = 'auto'; // 'auto' | 'general' | 'love' | 'wealth' | 'career'
+        let resolvedTopic = 'general'; // 實際生效的主題：'general' | 'love' | 'wealth' | 'career'
+        let drawnCards = [];
+        let isShuffling = false;
+        let monthlyDaysData = [];
+        let selectedDayIndex = 0;
+        let currentCodexFilter = 'all';
+        let codexTopicView = 'general'; // 'general' | 'love' | 'wealth' | 'career'
+
+        const TOPIC_LABELS = {
+            general: { name: '整體運勢', icon: '🌟', badge: '整體運勢（生活與日常走向）' },
+            love: { name: '感情桃花', icon: '💕', badge: '感情桃花（戀愛、曖昧與人際）' },
+            wealth: { name: '財運金錢', icon: '💰', badge: '財運金錢（收支、投資與買賣）' },
+            career: { name: '工作事業', icon: '💼', badge: '工作事業（職場、學業與計畫）' }
+        };
+
+        const DYNAMIC_POSITIONS = {
+            daily: {
+                general: [
+                    { title: '【現在狀況】你目前的處境', subtitle: '你當下的生活狀態與身邊正在發生的事' },
+                    { title: '【即將發生】接下來會遇到的事', subtitle: '今天或近期最有可能實際發生的事件' },
+                    { title: '【最終結果】事情走向與提醒', subtitle: '最後會怎麼收尾，以及現在最有利的做法' }
+                ],
+                love: [
+                    { title: '【現在關係】你們目前的真實狀態', subtitle: '你與對方當下的互動溫度與心態' },
+                    { title: '【即將發生】接下來會遇到的感情事件', subtitle: '近期雙方之間最有可能發生的互動或考驗' },
+                    { title: '【感情結果】這段關係的走向與建議', subtitle: '關係接下來的發展方向與你該採取的態度' }
+                ],
+                wealth: [
+                    { title: '【目前財務】手頭金流與花錢狀態', subtitle: '你現在的金錢壓力、消費習慣與財務底氣' },
+                    { title: '【進財與破財】近期會發生的金錢事件', subtitle: '接下來哪裡容易進帳、哪裡最容易漏財' },
+                    { title: '【理財結果】最終財務走向與建議', subtitle: '這筆錢或這段期間的財運收尾與守財做法' }
+                ],
+                career: [
+                    { title: '【目前職場】手頭工作與環境狀態', subtitle: '你現在的工作節奏、壓力來源與他人態度' },
+                    { title: '【即將發生】近期會遇到的工作事件', subtitle: '專案進度、主管同事互動或新機會的變化' },
+                    { title: '【事業結果】最終工作成果與建議', subtitle: '這件事最後的成敗走向與你現在該怎麼做' }
+                ]
+            },
+            monthly: {
+                general: [
+                    { title: '【月首局勢】上旬（Day 1–10）生活基調', subtitle: '這個月剛開始你的整體運勢與主要狀態' },
+                    { title: '【月中轉折】中旬（Day 11–20）關鍵事件', subtitle: '這個月中間最容易發生的變化與機會' },
+                    { title: '【月末收尾】下旬（Day 21–30）最終結果', subtitle: '月底會看到的成果與整月避雷重點' }
+                ],
+                love: [
+                    { title: '【月首桃花】上旬（Day 1–10）感情狀態', subtitle: '月初你與對象或桃花的互動氛圍' },
+                    { title: '【月中發展】中旬（Day 11–20）關鍵互動', subtitle: '月中容易發生的約會、告白或溝通考驗' },
+                    { title: '【月末定局】下旬（Day 21–30）感情結果', subtitle: '月底這段感情的明確進展與給你的建議' }
+                ],
+                wealth: [
+                    { title: '【月首財庫】上旬（Day 1–10）收支基調', subtitle: '月初你的金流狀況與第一波花費或進帳' },
+                    { title: '【月中財運】中旬（Day 11–20）金錢事件', subtitle: '月中可能出現的賺錢機會或意外開銷' },
+                    { title: '【月末結算】下旬（Day 21–30）財務結果', subtitle: '月底荷包盈虧總結與下個月理財建議' }
+                ],
+                career: [
+                    { title: '【月首起步】上旬（Day 1–10）工作狀態', subtitle: '月初手頭任務的難度與團隊氣氛' },
+                    { title: '【月中考驗】中旬（Day 11–20）職場事件', subtitle: '月中容易遇到的表現機會、變動或突發任務' },
+                    { title: '【月末驗收】下旬（Day 21–30）事業結果', subtitle: '月底績效驗收結果與職場生存建議' }
+                ]
+            }
+        };
+
+        // ==========================================
+        // 2. 純粹 56 張義大利四花色牌組（嚴格以國王、王后、騎士、武士為首 + 1~10）
+        // ==========================================
+        const SUIT_CONFIGS = [
+            {
+                key: 'spade', nameZh: '劍', nameIt: 'SPADE',
+                domain: '理性・溝通・決定與衝突', luckyColor: '鋼青墨綠', artType: 'suit_spade',
+                ranks: [
+                    { rankKey: 're', numeral: 'RE', nameZh: '國王', nameIt: 'RE', isCourt: true, upTag: '冷靜做決定', revTag: '防強勢口角' },
+                    { rankKey: 'regina', numeral: 'REG', nameZh: '王后', nameIt: 'REGINA', isCourt: true, upTag: '看穿真相', revTag: '防冷戰挑剔' },
+                    { rankKey: 'cavallo', numeral: 'CAV', nameZh: '騎士', nameIt: 'CAVALLO', isCourt: true, upTag: '突發急件', revTag: '防衝動出錯' },
+                    { rankKey: 'fante', numeral: 'FAN', nameZh: '武士', nameIt: 'FANTE', isCourt: true, upTag: '打聽新消息', revTag: '防八卦是非' },
+                    { rankKey: '1', numeral: '1', nameZh: '王牌一（Ace）', nameIt: 'ASSO', isCourt: false, upTag: '靈光一閃突破', revTag: '思緒卡關混亂' },
+                    { rankKey: '2', numeral: '2', nameZh: '二', nameIt: 'DUE', isCourt: false, upTag: '陷入兩難僵局', revTag: '被迫做出選擇' },
+                    { rankKey: '3', numeral: '3', nameZh: '三', nameIt: 'TRE', isCourt: false, upTag: '心碎刺痛消息', revTag: '傷痛慢慢癒合' },
+                    { rankKey: '4', numeral: '4', nameZh: '四', nameIt: 'QUATTRO', isCourt: false, upTag: '需要徹底休息', revTag: '被迫重新開工' },
+                    { rankKey: '5', numeral: '5', nameZh: '五', nameIt: 'CINQUE', isCourt: false, upTag: '防無意義爭執', revTag: '休戰看開放下' },
+                    { rankKey: '6', numeral: '6', nameZh: '六', nameIt: 'SEI', isCourt: false, upTag: '離開壓力環境', revTag: '舊問題又回頭' },
+                    { rankKey: '7', numeral: '7', nameZh: '七', nameIt: 'SETTE', isCourt: false, upTag: '小心暗中算計', revTag: '秘密曝光坦白' },
+                    { rankKey: '8', numeral: '8', nameZh: '八', nameIt: 'OTTO', isCourt: false, upTag: '自我設限困住', revTag: '找到出口解脫' },
+                    { rankKey: '9', numeral: '9', nameZh: '九', nameIt: 'NOVE', isCourt: false, upTag: '焦慮失眠多慮', revTag: '惡夢醒來好轉' },
+                    { rankKey: '10', numeral: '10', nameZh: '十', nameIt: 'DIECI', isCourt: false, upTag: '徹底結束觸底', revTag: '谷底反彈重生' }
+                ]
+            },
+            {
+                key: 'bastoni', nameZh: '權杖', nameIt: 'BASTONI',
+                domain: '行動・工作・衝勁與新計畫', luckyColor: '焦糖烈橘', artType: 'suit_bastoni',
+                ranks: [
+                    { rankKey: 're', numeral: 'RE', nameZh: '國王', nameIt: 'RE', isCourt: true, upTag: '掌握主導成功', revTag: '防脾氣暴躁' },
+                    { rankKey: 'regina', numeral: 'REG', nameZh: '王后', nameIt: 'REGINA', isCourt: true, upTag: '魅力十足人緣佳', revTag: '防嫉妒愛比較' },
+                    { rankKey: 'cavallo', numeral: 'CAV', nameZh: '騎士', nameIt: 'CAVALLO', isCourt: true, upTag: '衝刺出差好消息', revTag: '防三分鐘熱度' },
+                    { rankKey: 'fante', numeral: 'FAN', nameZh: '武士', nameIt: 'FANTE', isCourt: true, upTag: '工作新機會上門', revTag: '進度拖延受阻' },
+                    { rankKey: '1', numeral: '1', nameZh: '王牌一（Ace）', nameIt: 'ASSO', isCourt: false, upTag: '新事業靈感啟動', revTag: '計畫卡關沒動力' },
+                    { rankKey: '2', numeral: '2', nameZh: '二', nameIt: 'DUE', isCourt: false, upTag: '規劃下一步方向', revTag: '猶豫害怕跨出' },
+                    { rankKey: '3', numeral: '3', nameZh: '三', nameIt: 'TRE', isCourt: false, upTag: '努力看見好成果', revTag: '進度延誤期望落空' },
+                    { rankKey: '4', numeral: '4', nameZh: '四', nameIt: 'QUATTRO', isCourt: false, upTag: '開心聚會慶祝', revTag: '居家瑣事小不順' },
+                    { rankKey: '5', numeral: '5', nameZh: '五', nameIt: 'CINQUE', isCourt: false, upTag: '意見不合小競爭', revTag: '化解分歧達成共識' },
+                    { rankKey: '6', numeral: '6', nameZh: '六', nameIt: 'SEI', isCourt: false, upTag: '大獲全勝被讚美', revTag: '防驕傲或延遲肯定' },
+                    { rankKey: '7', numeral: '7', nameZh: '七', nameIt: 'SETTE', isCourt: false, upTag: '堅守立場迎戰', revTag: '壓力太大想放棄' },
+                    { rankKey: '8', numeral: '8', nameZh: '八', nameIt: 'OTTO', isCourt: false, upTag: '消息飛快進展神速', revTag: '進度卡住誤會延遲' },
+                    { rankKey: '9', numeral: '9', nameZh: '九', nameIt: 'NOVE', isCourt: false, upTag: '撐過最後一關', revTag: '過度防備累垮' },
+                    { rankKey: '10', numeral: '10', nameZh: '十', nameIt: 'DIECI', isCourt: false, upTag: '責任太重快扛不住', revTag: '終於卸下重擔' }
+                ]
+            },
+            {
+                key: 'coppe', nameZh: '杯子', nameIt: 'COPPE',
+                domain: '感情・人際・聚會與情緒感受', luckyColor: '珊瑚暖紅', artType: 'suit_coppe',
+                ranks: [
+                    { rankKey: 're', numeral: 'RE', nameZh: '國王', nameIt: 'RE', isCourt: true, upTag: '溫柔貴人照顧', revTag: '防情緒勒索' },
+                    { rankKey: 'regina', numeral: 'REG', nameZh: '王后', nameIt: 'REGINA', isCourt: true, upTag: '直覺準確被疼愛', revTag: '防想太多內耗' },
+                    { rankKey: 'cavallo', numeral: 'CAV', nameZh: '騎士', nameIt: 'CAVALLO', isCourt: true, upTag: '浪漫邀約桃花來', revTag: '防甜言蜜語畫餅' },
+                    { rankKey: 'fante', numeral: 'FAN', nameZh: '武士', nameIt: 'FANTE', isCourt: true, upTag: '暖心驚喜小禮物', revTag: '玻璃心鬧彆扭' },
+                    { rankKey: '1', numeral: '1', nameZh: '王牌一（Ace）', nameIt: 'ASSO', isCourt: false, upTag: '新感情喜悅降臨', revTag: '情緒悶住失落' },
+                    { rankKey: '2', numeral: '2', nameZh: '二', nameIt: 'DUE', isCourt: false, upTag: '一對一合作甜蜜', revTag: '溝通落差小誤會' },
+                    { rankKey: '3', numeral: '3', nameZh: '三', nameIt: 'TRE', isCourt: false, upTag: '閨蜜好友歡樂聚', revTag: '防背後八卦閒話' },
+                    { rankKey: '4', numeral: '4', nameZh: '四', nameIt: 'QUATTRO', isCourt: false, upTag: '提不起勁錯過機會', revTag: '重新打開心門' },
+                    { rankKey: '5', numeral: '5', nameZh: '五', nameIt: 'CINQUE', isCourt: false, upTag: '惋惜失落看清擁有', revTag: '走出遺憾向前看' },
+                    { rankKey: '6', numeral: '6', nameZh: '六', nameIt: 'SEI', isCourt: false, upTag: '老友重逢懷舊溫暖', revTag: '別沉溺過去舊帳' },
+                    { rankKey: '7', numeral: '7', nameZh: '七', nameIt: 'SETTE', isCourt: false, upTag: '選擇太多眼花撩亂', revTag: '看清現實鎖定目標' },
+                    { rankKey: '8', numeral: '8', nameZh: '八', nameIt: 'OTTO', isCourt: false, upTag: '果斷轉身尋找更好', revTag: '捨不得離開消耗局' },
+                    { rankKey: '9', numeral: '9', nameZh: '九', nameIt: 'NOVE', isCourt: false, upTag: '心想事成超滿足', revTag: '防貪心過度放縱' },
+                    { rankKey: '10', numeral: '10', nameZh: '十', nameIt: 'DIECI', isCourt: false, upTag: '家庭和樂幸福滿分', revTag: '防家人伴侶小摩擦' }
+                ]
+            },
+            {
+                key: 'denari', nameZh: '金幣', nameIt: 'DENARI',
+                domain: '金錢・物質・工作成果與現實生活', luckyColor: '芥末琥珀金', artType: 'suit_denari',
+                ranks: [
+                    { rankKey: 're', numeral: 'RE', nameZh: '國王', nameIt: 'RE', isCourt: true, upTag: '財運穩健獲肯定', revTag: '防破財或太計較' },
+                    { rankKey: 'regina', numeral: 'REG', nameZh: '王后', nameIt: 'REGINA', isCourt: true, upTag: '手頭寬裕生活享受', revTag: '防亂花錢犒賞過度' },
+                    { rankKey: 'cavallo', numeral: 'CAV', nameZh: '騎士', nameIt: 'CAVALLO', isCourt: true, upTag: '按部就班穩穩賺', revTag: '進度拖延犯懶散' },
+                    { rankKey: 'fante', numeral: 'FAN', nameZh: '武士', nameIt: 'FANTE', isCourt: true, upTag: '有賺錢或學習新機', revTag: '防粗心漏財延遲' },
+                    { rankKey: '1', numeral: '1', nameZh: '王牌一（Ace）', nameIt: 'ASSO', isCourt: false, upTag: '財運大開有好機會', revTag: '破財花費或延遲進帳' },
+                    { rankKey: '2', numeral: '2', nameZh: '二', nameIt: 'DUE', isCourt: false, upTag: '同時兼顧兩件事', revTag: '忙到失衡忘東忘西' },
+                    { rankKey: '3', numeral: '3', nameZh: '三', nameIt: 'TRE', isCourt: false, upTag: '團隊合作專業被讚', revTag: '溝通不良重工修改' },
+                    { rankKey: '4', numeral: '4', nameZh: '四', nameIt: 'QUATTRO', isCourt: false, upTag: '守財存錢不亂花', revTag: '捨得花錢或意外支出' },
+                    { rankKey: '5', numeral: '5', nameZh: '五', nameIt: 'CINQUE', isCourt: false, upTag: '荷包吃緊尋求幫忙', revTag: '財務危機解除好轉' },
+                    { rankKey: '6', numeral: '6', nameZh: '六', nameIt: 'SEI', isCourt: false, upTag: '貴人金援互惠雙贏', revTag: '防借錢不還或吃虧' },
+                    { rankKey: '7', numeral: '7', nameZh: '七', nameIt: 'SETTE', isCourt: false, upTag: '耐心等待收成發酵', revTag: '白忙一場調整方向' },
+                    { rankKey: '8', numeral: '8', nameZh: '八', nameIt: 'OTTO', isCourt: false, upTag: '專心打磨技術賺錢', revTag: '粗心敷衍品質下降' },
+                    { rankKey: '9', numeral: '9', nameZh: '九', nameIt: 'NOVE', isCourt: false, upTag: '獨立富足享受成果', revTag: '防過度花費虛榮' },
+                    { rankKey: '10', numeral: '10', nameZh: '十', nameIt: 'DIECI', isCourt: false, upTag: '大豐收家族財務喜事', revTag: '防家庭金錢糾紛' }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 3. 情境感知白話解讀生成器（依 整體/感情/財運/工作 與 正逆位 精準輸出）
+        // ==========================================
+        const RANK_ARCHETYPES = {
+            re: {
+                upTitle: '成熟穩重、掌控全局、有結果與權威',
+                revTitle: '太過強勢、固執不聽勸、控制慾或失衡',
+                loveUp: {
+                    meaning: '在感情上，這張牌代表一段非常成熟、有責任感且穩定的關係，對方或你現在都是認真看待未來的。',
+                    events: [
+                        '對方會展現出可靠、照顧你的一面，或主動討論未來的實際規劃（如見家長、同居或穩定交往）。',
+                        '單身者容易遇到年紀較長、事業穩定或個性非常沉穩的對象靠近。',
+                        '就算彼此原本有不同意見，也能用理性成熟的態度把事情談妥。'
+                    ],
+                    advice: '展現你的真誠與大方，不需要猜來猜去，直接聊未來的想法會讓關係更穩固。'
+                },
+                loveRev: {
+                    meaning: '在感情上，這張牌代表相處氣氛變得有點強勢或冷硬，一方太愛說教、控制慾太強，讓另一方感到壓力。',
+                    events: [
+                        '容易因為誰聽誰的、生活習慣或面子問題產生硬碰硬的爭執。',
+                        '對方最近可能只顧著忙工作或自己的事，對你的情緒需求有點冷漠敷衍。',
+                        '單身者要留意遇到大男人／大女人主義、凡事只想照自己規矩走的對象。'
+                    ],
+                    advice: '談戀愛不是在開董事會，收起硬邦邦的道理，多一點溫柔傾聽才能化解僵局。'
+                },
+                wealthUp: {
+                    meaning: '在財運上，這張牌代表財務非常穩健、進帳紮實，你對金錢有很強的掌控力與賺錢眼光。',
+                    events: [
+                        '會有穩定的薪資獎金、分紅入帳，或談成一筆金額可觀的生意與合作案。',
+                        '適合處理買賣房產、長期理財配置或向老闆爭取調薪預算。',
+                        '會遇到財力雄厚或經驗豐富的前輩給你實用的賺錢建議。'
+                    ],
+                    advice: '維持穩健務實的理財步調，把錢放在看得見實體價值的長期標的上最有利。'
+                },
+                wealthRev: {
+                    meaning: '在財運上，這張牌代表容易因為太固執或貪心而判斷失誤，或者遇到對錢斤斤計較的對象。',
+                    events: [
+                        '容易在沒聽專業建議的情況下硬要投資或買高價品，結果買貴或小幅虧損。',
+                        '工作或生意上會遇到愛砍價、拖延付款或扣預算的客戶／老闆。',
+                        '為了撐場面或面子而花了一筆不划算的開銷。'
+                    ],
+                    advice: '今天守財為上！高風險投資與大額刷卡一律暫緩，簽任何金錢合約務必看清條款。'
+                },
+                careerUp: {
+                    meaning: '在工作上，這張牌代表你擁有主導權與專業高度，只要你拍板定案的事情，團隊都會全力配合。',
+                    events: [
+                        '主管或大客戶非常信任你的能力，會把重要的專案交由你全權負責。',
+                        '在會議或提案中表現極具說服力，容易獲得升遷、表揚或實質資源支持。',
+                        '適合今天制定工作規範、帶領團隊衝刺或處理難度最高的任務。'
+                    ],
+                    advice: '拿出自信大膽主導局面，你的魄力與專業度會為你贏得漂亮戰果。'
+                },
+                careerRev: {
+                    meaning: '在工作上，這張牌代表職場氣氛高壓、主管情緒化愛下指導棋，或者你自己太急躁而與同事起摩擦。',
+                    events: [
+                        '容易遇到朝令夕改、脾氣暴躁的上司或客戶，讓你覺得很難溝通。',
+                        '因為太堅持自己的做法、不願聽取團隊意見，導致執行過程卡關。',
+                        '工作責任過重但權限不足，做起來特別綁手綁腳。'
+                    ],
+                    advice: '面對強勢主管先順毛摸、留下書面紀錄自保，別在火氣上頭時正面頂撞。'
+                }
+            },
+            regina: {
+                upTitle: '細心體貼、直覺敏銳、把細節與關係照顧得很好',
+                revTitle: '敏感多慮、情緒內耗、過度挑剔或破費',
+                loveUp: {
+                    meaning: '在感情上，這張牌代表溫柔、體貼與極佳的桃花魅力，你很懂得經營氣氛，對方也會感受到你的溫暖。',
+                    events: [
+                        '伴侶或曖昧對象會對你特別體貼，可能會有暖心問候、貼心接送或小禮物驚喜。',
+                        '你的第六感非常準，能敏銳察覺對方的真實心意，互動充滿默契。',
+                        '單身者最近很有魅力，容易吸引欣賞你氣質與溫柔個性的對象。'
+                    ],
+                    advice: '放心展現你的溫柔與好品味，安排一場有質感的約會或聊天會讓感情快速升溫。'
+                },
+                loveRev: {
+                    meaning: '在感情上，這張牌代表你最近想太多、缺乏安全感，容易因為對方一點小舉動就開始胡思亂想或冷戰。',
+                    events: [
+                        '容易因為對方回訊息慢一點或語氣平淡，就腦補出一堆負面劇情自己生悶氣。',
+                        '在感情裡付出太多卻覺得對方不夠在乎你，心裡累積了不少委屈。',
+                        '容易對伴侶的缺點過度挑剔，講話帶刺讓彼此氣氛變僵。'
+                    ],
+                    advice: '別自己演內心戲！有什麼不安直接用撒嬌或平和的語氣講出來，對方才會懂。'
+                },
+                wealthUp: {
+                    meaning: '在財運上，這張牌代表手頭寬裕、生活有質感，你很懂得把錢花在真正讓自己變好、變舒服的地方。',
+                    events: [
+                        '正財運與偏財運都很平穩，手頭有一筆寬裕的預算可以自由支配。',
+                        '適合今天買一件耐穿有質感的衣服、保養品，或吃一頓美食犒賞自己。',
+                        '透過女性貴人或細心比價，能買到超值好物或獲得額外賺錢機會。'
+                    ],
+                    advice: '在預算範圍內好好享受生活品質，懂得愛自己會為你帶來更好的財富能量。'
+                },
+                wealthRev: {
+                    meaning: '在財運上，這張牌代表容易因為心情起伏而「報復性消費」，買了一堆回家用不到的東西。',
+                    events: [
+                        '滑手機看網拍、直播或逛街時容易腦波弱失心瘋刷卡，結帳後才後悔。',
+                        '為了幫家人、朋友或伴侶買單而超出原本的預算。',
+                        '對金錢安全感不足，一邊亂花錢紓壓、一邊又看著帳單焦慮。'
+                    ],
+                    advice: '先把購物車裡的東西放滿 24 小時再決定，今天把錢花在健康與休息最划算。'
+                },
+                careerUp: {
+                    meaning: '在工作上，這張牌代表你做事細心周到、人緣極佳，能把複雜的人際協調與細節處理得無懈可擊。',
+                    events: [
+                        '你的細心會幫團隊抓出關鍵小錯誤，贏得主管與客戶的高度信任。',
+                        '職場上有親切熱心的女性主管或同事主動幫你一把、提供好資源。',
+                        '適合今天做簡報、經營客戶關係、整理資料或處理創意美感相關工作。'
+                    ],
+                    advice: '發揮你的細心與好人緣優勢，多跟同事客戶保持友善互動，好機會自然會靠過來。'
+                },
+                careerRev: {
+                    meaning: '在工作上，這張牌代表你太容易被別人的情緒影響，或者攬了太多別人的雜事把自己累壞。',
+                    events: [
+                        '職場上容易遇到愛比較、愛在背後碎念或推卸責任的同事，讓你心很累。',
+                        '因為不好意思拒絕別人請託，結果自己的正事差點做不完。',
+                        '情緒起伏影響專注力，容易在細節上出現小疏忽。'
+                    ],
+                    advice: '公事公辦把界線劃清楚，別人的情緒與爛攤子不要往自己身上攬。'
+                }
+            },
+            cavallo: {
+                upTitle: '行動迅速、主動出擊、帶來消息與明顯推進',
+                revTitle: '太過急躁、三分鐘熱度、計畫臨時變卦或衝動',
+                loveUp: {
+                    meaning: '在感情上，這張牌代表「主動出擊與快速升溫」！曖昧或交往關係會有非常明顯的推進動作。',
+                    events: [
+                        '曖昧對象或伴侶會突然主動約你見面、出遊，或傳來讓你心動的訊息。',
+                        '單身者很容易在外出、旅行、聚會或工作場合遇到熱情主動的新桃花。',
+                        '如果你正想告白或約對方出去，今天主動出擊的成功率非常高！'
+                    ],
+                    advice: '別再被動等待了，主動傳訊息約對方喝杯咖啡或散步，浪漫很快就會發生。'
+                },
+                loveRev: {
+                    meaning: '在感情上，這張牌代表來得快去得也快，要小心遇到光說不練畫大餅的人，或者雙方因為衝動吵架。',
+                    events: [
+                        '有人講得甜言蜜語天花亂墜，但實際行動卻完全跟不上，千萬別太快暈船。',
+                        '原本約好的見面或旅行計畫可能會因為臨時突發狀況而改期或取消。',
+                        '溝通時太急躁沒耐心，一句話不合就容易擦槍走火吵起來。'
+                    ],
+                    advice: '看人看行動不要只聽承諾，遇到爭執先冷靜半小時再回覆訊息。'
+                },
+                wealthUp: {
+                    meaning: '在財運上，這張牌代表金流加速運轉，只要你積極行動、跑業務或接案，很快就能看到實質進帳。',
+                    events: [
+                        '業務獎金、兼職接案款項或客戶訂單會用比預期更快的速度成交入帳。',
+                        '適合今天主動爭取新客戶、談合作報價或整理投資組合。',
+                        '會收到一個跟賺錢或理財有關的新消息，讓你很有行動力。'
+                    ],
+                    advice: '財神喜歡勤快的人，想到什麼賺錢或省錢的好方法就立刻動手執行！'
+                },
+                wealthRev: {
+                    meaning: '在財運上，這張牌代表「衝動破財與計畫生變」，花錢太快沒思考，或原本說好的進帳延遲。',
+                    events: [
+                        '容易因為一時興起、趕流行或搶限時優惠而衝動下單，買完發現根本不需要。',
+                        '原本預期會拿到的款項、報帳或獎金可能會因為流程卡住而延後幾天。',
+                        '交通違規罰單、趕時間搭計程車或臨時修理費等突發小破財。'
+                    ],
+                    advice: '今天出門多預留時間避免違規破財，任何超過千元的消費都先冷靜一天。'
+                },
+                careerUp: {
+                    meaning: '在工作上，這張牌代表效率爆發與突發好任務，你會以極快的速度推進專案並展現衝勁。',
+                    events: [
+                        '會接到出差、外勤、緊急專案或極具挑戰性的新任務，讓你大展身手。',
+                        '原本卡關很久的工作進度今天會突然加速通過，效率高到連自己都驚訝。',
+                        '適合今天主動向主管提案、拜訪客戶或衝刺業績目標。'
+                    ],
+                    advice: '趁著這股衝勁把最難的任務一鼓作氣完成，但交件前務必快速檢查一遍細節。'
+                },
+                careerRev: {
+                    meaning: '在工作上，這張牌代表做事太急躁、有頭無尾，或者臨時插隊的急件打亂了你原本的步調。',
+                    events: [
+                        '同時開太多戰場、想一次做完所有事，結果忙中有錯反而要花時間重改。',
+                        '原本談好的合作案或工作排程可能會在最後一刻臨時喊卡或大幅修改。',
+                        '跟同事溝通太急、語氣太衝，容易讓人覺得你很難配合。'
+                    ],
+                    advice: '把任務按重要順序排好，一次專心做完一件事，速度慢一點反而更不會出錯。'
+                }
+            },
+            fante: {
+                upTitle: '新消息報到、好奇學習、充滿新鮮感的小機會',
+                revTitle: '消息延遲、粗心大意、八卦是非或猶豫拖延',
+                loveUp: {
+                    meaning: '在感情上，這張牌代表青澀可愛的新鮮感與暖心小消息，關係裡會出現讓人會心一笑的小驚喜。',
+                    events: [
+                        '會收到喜歡的人傳來的有趣分享、貼心問候，或對方主動找話題跟你聊天。',
+                        '單身者有機會透過朋友介紹、學習課程或網路互動認識聊得來的新朋友。',
+                        '有伴者適合一起去沒去過的新餐廳或看展覽，重溫剛認識時的新鮮感。'
+                    ],
+                    advice: '保持輕鬆幽默的心態互動，像朋友一樣自然聊天最能拉近彼此距離。'
+                },
+                loveRev: {
+                    meaning: '在感情上，這張牌代表態度不夠成熟、愛猜疑或溝通曖昧不明，容易因為小事鬧彆扭。',
+                    events: [
+                        '對方態度忽冷忽熱、訊息回得模稜兩可，讓你猜不透他到底在想什麼。',
+                        '容易受到周遭朋友的八卦或閒言碎語影響，對另一半產生不必要的懷疑。',
+                        '一方像小孩子一樣耍脾氣，等著另一方低頭哄人。'
+                    ],
+                    advice: '別透過別人打聽或亂猜，有疑問直接大方問清楚，也別輕易被流言挑撥。'
+                },
+                wealthUp: {
+                    meaning: '在財運上，這張牌代表小額進帳與賺錢新靈感，是一個從小地方開始累積財富的好徵兆。',
+                    events: [
+                        '可能會收到發票中獎、銀行回饋金、退款，或一筆小額的兼職外快。',
+                        '會學到實用的省錢技巧、理財知識，或發現一個不錯的副業新點子。',
+                        '適合今天開始記帳、設定自動儲蓄或研究新的理財工具。'
+                    ],
+                    advice: '別小看小錢與新知識的力量，現在開始學習理財或經營副業會很有收穫。'
+                },
+                wealthRev: {
+                    meaning: '在財運上，這張牌代表容易因為粗心大意而漏財，或者期待的進帳消息一再拖延。',
+                    events: [
+                        '小心忘記繳帳單被罰滯納金、搞丟發票折價券，或網購看錯規格買錯東西。',
+                        '原本以為會進帳的獎金、報銷款或兼職費可能會晚幾天才入帳。',
+                        '容易被看似門檻很低的賺錢話術吸引，千萬要提高警覺。'
+                    ],
+                    advice: '今天付錢、轉帳與核對帳單時務必多看兩眼數字，不熟悉的投資絕對別碰。'
+                },
+                careerUp: {
+                    meaning: '在工作上，這張牌代表新機會、新專案或面試好消息即將送達，非常適合學習新技能。',
+                    events: [
+                        '會收到面試通知、錄取消息、新專案指派，或主管交付給你學習的新任務。',
+                        '今天吸收新知識特別快，很適合參加培訓、考證照或研究新的工作軟體。',
+                        '會有資歷較淺的同事或學弟妹向你請教問題，讓你很有成就感。'
+                    ],
+                    advice: '抱持虛心學習、積極嘗試的態度，這個新機會將成為你未來加薪的跳板。'
+                },
+                careerRev: {
+                    meaning: '在工作上，這張牌代表準備不夠充分、容易粗心出錯，或者因為害怕做不好而一直拖延進度。',
+                    events: [
+                        '交出去的報告或信件容易出現錯別字、漏附檔案等低級小錯誤。',
+                        '對不熟悉的新任務感到沒自信，一直找藉口拖延不敢開始動手。',
+                        '辦公室容易有未經證實的小道消息流傳，影響工作心情。'
+                    ],
+                    advice: '別等準備到完美才開始！先動手做第一步，送出文件前花三分鐘檢查細節。'
+                }
+            }
+        };
+
+        // 組合完整 56 張義大利四花色牌資料庫
+        const FULL_ITALIAN_DECK = [];
+        let cardCounter = 0;
+
+        SUIT_CONFIGS.forEach(suit => {
+            suit.ranks.forEach((rank, rIdx) => {
+                const fullNameZh = `${suit.nameZh}${rank.nameZh}`;
+                const fullNameIt = `${rank.nameIt} DI ${suit.nameIt}`;
+                const rankTypeLabel = rank.isCourt ? `宮廷牌 • ${rank.nameZh}` : `點數牌 • ${rank.numeral}點`;
+
+                FULL_ITALIAN_DECK.push({
+                    id: cardCounter++,
+                    fullId: `${suit.key}_${rank.rankKey}`,
+                    numeral: rank.numeral,
+                    nameZh: fullNameZh,
+                    nameIt: fullNameIt,
+                    category: suit.key,
+                    suitZh: suit.nameZh,
+                    suitName: `${suit.nameZh}（${suit.nameIt}）• ${rankTypeLabel}`,
+                    domain: suit.domain,
+                    luckyColor: suit.luckyColor,
+                    luckyNumber: String(rIdx + 1),
+                    upShortTag: rank.upTag,
+                    revShortTag: rank.revTag,
+                    artType: suit.artType,
+                    rankNumeral: rank.numeral,
+                    rankKey: rank.rankKey,
+                    isCourt: rank.isCourt,
+                    rankIndex: rIdx
+                });
+            });
+        });
+
+        // 依據「牌卡 + 正逆位 + 測驗者所問主題（general/love/wealth/career）」生成精準白話解讀
+        function getContextualCardReading(card, isReversed, topicKey) {
+            const topic = topicKey || 'general';
+
+            // 1. 宮廷牌（國王、王后、騎士、武士）使用專屬精細情境庫
+            if (card.isCourt && RANK_ARCHETYPES[card.rankKey]) {
+                const arch = RANK_ARCHETYPES[card.rankKey];
+                const slotKey = `${topic}${isReversed ? 'Rev' : 'Up'}`;
+                if (arch[slotKey]) {
+                    return {
+                        shortTag: isReversed ? card.revShortTag : card.upShortTag,
+                        meaning: arch[slotKey].meaning,
+                        events: arch[slotKey].events,
+                        advice: arch[slotKey].advice
+                    };
+                }
+            }
+
+            // 2. 點數牌（1 ~ 10）依照四花色（劍/權杖/杯子/金幣）與點數能量，精準對應四大主題
+            const suitFocus = {
+                spade: {
+                    general: '溝通、思考與人際摩擦',
+                    love: '感情中的對話、心結與理性選擇',
+                    wealth: '合約條款、帳目算計與財務決斷',
+                    career: '職場溝通、提案邏輯與壓力應對'
+                },
+                bastoni: {
+                    general: '行動力、計畫推進與生活忙碌度',
+                    love: '感情中的熱情主動、約會行動與進展速度',
+                    wealth: '賺錢衝勁、業務開拓與副業執行力',
+                    career: '工作專案推進、業績表現與職場競爭'
+                },
+                coppe: {
+                    general: '心情感受、人際聚會與生活幸福感',
+                    love: '戀愛溫度、曖昧互動、桃花與安全感',
+                    wealth: '人情社交花費、享樂消費與貴人饋贈',
+                    career: '團隊相處氣氛、合作默契與工作熱情'
+                },
+                denari: {
+                    general: '現實生活、物質基礎與實際收穫',
+                    love: '感情中的現實條件、穩定承諾與日常陪伴',
+                    wealth: '荷包收支、存款進帳、投資與買賣成果',
+                    career: '薪資回報、專業實力展現與實質績效'
+                }
+            };
+
+            const n = parseInt(card.rankNumeral, 10) || 1;
+            const focusDesc = suitFocus[card.category][topic];
+
+            // 依點數 1~10 的核心事件邏輯生成具體、直白、不模糊的回饋
+            const pipTemplates = {
+                1: {
+                    up: {
+                        general: {
+                            meaning: `這張牌代表在「${focusDesc}」上出現一個全新的好開始，能量非常正面且直接。`,
+                            events: [
+                                '今天會突然冒出一個很棒的新機會、好點子或好消息主動找上門。',
+                                '原本卡住的局勢會出現一個乾淨俐落的突破口，讓你很有幹勁。',
+                                '非常適合今天啟動新計畫、跨出第一步或做一個明確的新決定。'
+                            ],
+                            advice: '機會已經擺在眼前了，別猶豫太久，今天直接跨出第一步就會有好結果！'
+                        },
+                        love: {
+                            meaning: '在感情上，這張牌代表「全新心動與正面開啟」，曖昧或關係迎來非常好的新契機。',
+                            events: [
+                                '單身者很有機會認識讓你有心動感覺的新對象，或收到意想不到的主動示好。',
+                                '曖昧中的人會迎來關係破冰或更進一步的明確訊號（如主動約見面、聊得超投機）。',
+                                '有伴者會感受到彼此之間重新燃起熱情與新鮮感，相處非常愉快。'
+                            ],
+                            advice: '敞開心胸釋出善意，主動一點回應對方，這段緣分正往好的方向啟動。'
+                        },
+                        wealth: {
+                            meaning: '在財運上，這張牌代表「進財新契機與實質好運」，有新的賺錢管道或好消息出現。',
+                            events: [
+                                '會有新的賺錢機會、獎金風聲、副業邀約或一筆實質進帳找上門。',
+                                '適合今天開始執行新的存錢計畫、開立理財帳戶或評估新合作案。',
+                                '買東西容易遇到超值優惠或拿到實用的免費好康。'
+                            ],
+                            advice: '把握這個新的財務起點，把眼前的賺錢或省錢機會穩穩抓在手裡！'
+                        },
+                        career: {
+                            meaning: '在工作上，這張牌代表「新專案啟動與突破表現」，你的能力將有全新的發揮舞台。',
+                            events: [
+                                '會接到一個很有發展性的新案子、新任務，或收到面試、錄取的好消息。',
+                                '腦中會靈光一閃想到解決工作難題的絕佳方案，讓主管眼睛一亮。',
+                                '適合今天提出新企劃、爭取新資源或開啟新的職場合作。'
+                            ],
+                            advice: '大膽把你的新想法提出來，現在正是你在職場上展現實力的最佳時機。'
+                        }
+                    },
+                    rev: {
+                        general: {
+                            meaning: `這張牌代表在「${focusDesc}」上暫時還沒準備好，時機未到或思緒有點卡關。`,
+                            events: [
+                                '原本想推動的事情在起步階段就遇到小阻礙，需要再多等幾天。',
+                                '今天容易覺得提不起勁、想法混亂，不知道該從哪裡下手。',
+                                '期待的新消息可能會延遲公布，暫時沒有明確下文。'
+                            ],
+                            advice: '時機還沒成熟就先別硬衝，今天適合把基礎準備好、養精蓄銳。'
+                        },
+                        love: {
+                            meaning: '在感情上，這張牌代表心裡還有點放不開或時機未到，雙方互動暫時停在原地。',
+                            events: [
+                                '想主動聯絡或推進關係，但總覺得哪裡卡卡的、找不到合適的切入點。',
+                                '單身者雖然想脫單，但身邊暫時還沒出現真正讓你心動的對象。',
+                                '有伴者容易因為生活忙碌而忽略了營造浪漫，氣氛有點平淡。'
+                            ],
+                            advice: '先把自己照顧好、把心情整理好，感情急不來，順其自然反而更吸引人。'
+                        },
+                        wealth: {
+                            meaning: '在財運上，這張牌代表「進帳延遲或計畫外破財」，今天不太適合啟動新的花錢或投資計畫。',
+                            events: [
+                                '原本預期會拿到的錢、獎金或退款可能會延後入帳。',
+                                '突然冒出一筆計劃外的小開銷（如修理費、醫療費或人情支出）。',
+                                '新看到的投資或賺錢機會其實還不夠成熟，現在投入容易卡住資金。'
+                            ],
+                            advice: '今天以「守住現金」為最高原則，非必要的大筆支出先往後延。'
+                        },
+                        career: {
+                            meaning: '在工作上，這張牌代表「新計畫受阻或缺乏動力」，手頭事務容易在開頭就卡關。',
+                            events: [
+                                '剛提出的新點子或草案可能會被主管要求重改，或暫時被擱置。',
+                                '對目前的工作內容感到有點倦怠，效率偏低、很難集中精神。',
+                                '等待的回覆或審核流程比預期慢，讓你有點著急。'
+                            ],
+                            advice: '先把既有的日常工作穩穩收尾，別在狀態不佳時急著開新戰場。'
+                        }
+                    }
+                },
+                2: {
+                    up: {
+                        general: {
+                            meaning: `這張牌代表「平衡、合作與二選一的抉擇」，你正在協調${focusDesc}中的兩個面向。`,
+                            events: [
+                                '會遇到需要跟人一對一溝通協調的事情，只要雙方坦誠就能達成雙贏。',
+                                '面前可能出現兩個都不錯的選項，需要你冷靜評估哪個更適合自己。',
+                                '生活節奏需要同時兼顧兩件事，保持彈性就能順利過關。'
+                            ],
+                            advice: '多聽聽對方的想法，保持彈性與合作態度，很多事兩個人一起做會更快。'
+                        },
+                        love: {
+                            meaning: '在感情上，這張牌代表「心意相通與一對一的甜蜜默契」，雙方互動非常對等和諧。',
+                            events: [
+                                '跟伴侶或曖昧對象聊得非常投機，有種「你懂我、我也懂你」的默契感。',
+                                '之前如果有一點小誤會，今天非常適合一對一坐下來把心結講開和好。',
+                                '單身者可能會在兩個不錯的對象或社交圈之間做選擇。'
+                            ],
+                            advice: '真誠表達你的感受，這是一段講求互相尊重與陪伴的好時光。'
+                        },
+                        wealth: {
+                            meaning: '在財運上，這張牌代表「收支平衡與靈活周轉」，你有能力同時兼顧兩筆金流。',
+                            events: [
+                                '會有兩筆資金在周轉（例如正職薪水與副業收入，或繳費與進帳同時發生）。',
+                                '適合今天調整預算分配，把存款與日常開銷的比例重新抓好。',
+                                '與人合資或分帳時溝通順暢，不會吃虧。'
+                            ],
+                            advice: '記清楚每一筆收支的進出時間，保持財務彈性就不會有壓力。'
+                        },
+                        career: {
+                            meaning: '在工作上，這張牌代表「一對一最佳拍檔與多工協調」，合作運非常順利。',
+                            events: [
+                                '會遇到理念一致的同事或客戶，雙方合作非常有默契、順利推進案子。',
+                                '今天需要同時處理兩件並行任務，只要分配好時間就能準時完成。',
+                                '可能會面臨兩個工作方案或職位機會的評估選擇。'
+                            ],
+                            advice: '善用夥伴的力量分工合作，重要細節跟搭檔確認清楚就能事半功倍。'
+                        }
+                    },
+                    rev: {
+                        general: {
+                            meaning: `這張牌代表「失衡、逃避選擇或溝通不同步」，在${focusDesc}上容易出現拉扯。`,
+                            events: [
+                                '卡在兩個選項之間猶豫太久，結果錯過了最佳決定時機。',
+                                '跟人溝通時各說各話、立場不同步，容易產生小誤會。',
+                                '同時兼顧太多事情讓你感到分身乏術、有點手忙腳亂。'
+                            ],
+                            advice: '別再拖延或兩邊都想討好，先選一個最核心的重點專心處理。'
+                        },
+                        love: {
+                            meaning: '在感情上，這張牌代表「關係步調不一致或逃避溝通」，兩個人心裡都有點疙瘩。',
+                            events: [
+                                '一方想推進關係、另一方卻在退縮逃避，導致互動變得有點尷尬。',
+                                '因為怕吵架而選擇不講真話、表面裝沒事，但心裡其實越來越遠。',
+                                '在兩段關係或曖昧對象之間搖擺不定，容易讓自己陷入混亂。'
+                            ],
+                            advice: '逃避解決不了問題，鼓起勇氣把真實想法說出來，才能知道適不適合走下去。'
+                        },
+                        wealth: {
+                            meaning: '在財運上，這張牌代表「收支失衡與周轉吃緊」，要小心拆東牆補西牆的財務壓力。',
+                            events: [
+                                '這個月固定開銷與臨時支出撞在一起，手頭現金變得有點緊。',
+                                '跟人合夥或分帳時容易因為事前沒講清楚而產生金錢認知落差。',
+                                '容易因為一時猶豫而錯過特價優惠或賣出好價錢的時機。'
+                            ],
+                            advice: '立刻砍掉不必要的訂閱與娛樂花費，先把現金流穩住再說。'
+                        },
+                        career: {
+                            meaning: '在工作上，這張牌代表「分工不均與溝通落差」，同時處理太多雜事導致效率下降。',
+                            events: [
+                                '跟同事或合作夥伴對工作標準理解不同，交出去的東西需要重改。',
+                                '同時被好幾個主管或客戶催進度，忙到顧此失彼、容易漏東漏西。',
+                                '面對職涯選擇感到迷茫，遲遲不敢做出決定。'
+                            ],
+                            advice: '把優先順序寫下來，緊急又重要的先做，不合理的要求要學會婉拒。'
+                        }
+                    }
+                },
+                3: {
+                    up: {
+                        general: {
+                            meaning: `這張牌代表「團隊合作、初步成果與人際交流」，在${focusDesc}上會看到明確的進展。`,
+                            events: [
+                                '之前努力的事情開始看到初步好成果，讓你更有信心繼續往前。',
+                                '適合跟朋友、同事或專業夥伴一起討論合作，集思廣益效果超好。',
+                                '會有開心的社交聚會或朋友傳來好消息。'
+                            ],
+                            advice: '多跟身邊的人交流分享，貴人與好機會就藏在團隊與朋友圈裡。'
+                        },
+                        love: {
+                            meaning: '在感情上，杯子與權杖代表「好友助攻與開心聚會」，若是劍三則提醒「留意溝通刺痛感」。',
+                            events: card.category === 'spade' ? [
+                                '容易聽到一句讓你心裡有點受傷的實話，或發現某件不如預期的事實。',
+                                '感情裡容易因為過去的陰影或第三方意見而感到失落難過。',
+                                '把委屈講出來哭一場反而能釋放壓力，看清真正適合你的人。'
+                            ] : [
+                                '透過朋友聚會、團體活動或共同興趣，非常有機會認識聊得來的新桃花。',
+                                '伴侶會融入你的朋友圈，大家一起吃飯聚會氣氛非常融洽開心。',
+                                '單身者可以請閨蜜好友幫忙介紹對象，成功機率很高！'
+                            ],
+                            advice: card.category === 'spade'
+                                ? '允許自己難過一下，找信任的朋友聊聊，別把委屈全悶在心裡。'
+                                : '多參加朋友的聚會邀約，快樂的社交能量會幫你吸引好桃花。'
+                        },
+                        wealth: {
+                            meaning: '在財運上，這張牌代表「專業變現與團隊生財」，透過合作或技術能賺到穩定報酬。',
+                            events: [
+                                '與夥伴合作的專案順利推進，即將帶來一筆不錯的獎金或分紅。',
+                                '你的專業技能受到客戶認可，有機會接到口碑介紹的新訂單。',
+                                '可能會有一筆跟朋友聚餐、慶祝有關的開心社交花費。'
+                            ],
+                            advice: '把專業細節做到位，好口碑會直接幫你帶來下一筆財富。'
+                        },
+                        career: {
+                            meaning: '在工作上，這張牌代表「團隊合作順利與階段性達標」，你的表現會被大家看見。',
+                            events: [
+                                '專案小組配合度極高，原本棘手的任務在大家分工下順利完成。',
+                                '你的提案或創意在會議上獲得肯定，進度正式邁入下一階段。',
+                                '適合今天與跨部門同事或外部廠商開會對接。'
+                            ],
+                            advice: '大方肯定隊友的貢獻，團隊氣氛越好，你的工作成果就越亮眼。'
+                        }
+                    },
+                    rev: {
+                        general: {
+                            meaning: `這張牌代表「溝通不順、社交疲勞或傷痛慢慢癒合」，在${focusDesc}上需要重新對焦。`,
+                            events: [
+                                '團隊或朋友圈裡容易出現意見不合、各做各的，導致進度拖延。',
+                                '無效的社交應酬太多讓你覺得很累，很想回家安靜待著。',
+                                '若是劍三逆位，則代表最難受的心情已經過去，你正在慢慢放下委屈。'
+                            ],
+                            advice: '減少無意義的社交雜音，把注意力拉回自己真正重視的事情上。'
+                        },
+                        love: {
+                            meaning: '在感情上，這張牌代表「防外人干擾八卦」或「心結逐漸解開、傷痛慢慢癒合」。',
+                            events: [
+                                '要留意朋友圈的閒言碎語或第三方介入，別讓外人的嘴影響你們的感情。',
+                                '之前如果因為吵架或失戀而心痛，今天情緒會明顯平復許多、開始看開。',
+                                '與異性朋友的互動要拿捏好分寸，避免引起另一半吃醋誤會。'
+                            ],
+                            advice: '感情是兩個人的事，少聽旁人八卦，真誠溝通才能讓彼此安心。'
+                        },
+                        wealth: {
+                            meaning: '在財運上，這張牌代表「社交破財或合作重工」，容易因為聚會應酬多花冤枉錢。',
+                            events: [
+                                '朋友聚餐、團購或社交應酬太多，月底看帳單才發現花了不少錢。',
+                                '跟人合作賺錢時因為事前沒講清楚分潤細節，導致雙方有點不愉快。',
+                                '客戶或買家要求反覆修改，多花了不少時間成本。'
+                            ],
+                            advice: '推掉不必要的飯局應酬，牽涉到金錢分帳務必事前講清楚。'
+                        },
+                        career: {
+                            meaning: '在工作上，這張牌代表「團隊配合卡關與返工修改」，溝通不良導致進度落後。',
+                            events: [
+                                '同事之間缺乏默契、資訊沒同步，交出去的成果可能需要退回重改。',
+                                '辦公室容易有小團體八卦是非，專心做事別跟著選邊站。',
+                                '期待的合作案進度比預期慢，需要多一點耐心協調。'
+                            ],
+                            advice: '重要工作事項用文字或信件確認清楚，避免口頭傳話產生誤差。'
+                        }
+                    }
+                },
+                4: {
+                    up: {
+                        general: {
+                            meaning: `這張牌代表「穩定、休息與守成」，在${focusDesc}上目前處於安全平穩的狀態。`,
+                            events: [
+                                '生活與工作步調穩定下來，沒有太大的風浪，適合好好休息充電。',
+                                '會把既有的資源、存款或位置守得很穩，很有安全感。',
+                                '若是權杖四，今天還會有開心的聚會或小慶祝；若是劍四，則提醒你該補眠休息了。'
+                            ],
+                            advice: '享受這份難得的平穩與休息時光，不需要每天都急著往前衝。'
+                        },
+                        love: {
+                            meaning: '在感情上，這張牌代表「關係穩定安逸」，但也可能因為太習慣而少了一點激情。',
+                            events: [
+                                '有伴者相處像老夫老妻一樣平穩安心，適合宅在家一起追劇吃美食。',
+                                '若是權杖四，可能有見家長、同居或一起參加朋友婚禮派對的喜事。',
+                                '單身者目前比較享受一個人自在的生活，暫時懶得主動認識新對象。'
+                            ],
+                            advice: '平淡也是一種幸福，偶爾安排一點小約會就能為穩定的感情加溫。'
+                        },
+                        wealth: {
+                            meaning: '在財運上，這張牌代表「守財存錢非常成功」，你把荷包看得很緊、存款穩步增加。',
+                            events: [
+                                '今天沒有亂花錢的衝動，成功守住預算，銀行存款數字讓人很有安全感。',
+                                '適合整理帳目、定存儲蓄或檢視保單，走保守穩健理財路線最有利。',
+                                '不會輕易借錢給別人或投入高風險標的，成功避開破財風險。'
+                            ],
+                            advice: '繼續保持良好的儲蓄習慣，但該花在健康與生活必需上的錢也別太省喔。'
+                        },
+                        career: {
+                            meaning: '在工作上，這張牌代表「工作穩定、按部就班」，目前職位與任務都在安全範圍內。',
+                            events: [
+                                '手頭工作順利進入穩定期，不會有太多突發狀況來打擾你。',
+                                '前陣子如果忙壞了，今天終於有一個喘口氣、整理桌面與進度的空檔。',
+                                '團隊氣氛和諧穩定，適合把基礎流程打磨得更紮實。'
+                            ],
+                            advice: '趁著工作空檔整理文件與充電休息，為下一波衝刺做好準備。'
+                        }
+                    },
+                    rev: {
+                        general: {
+                            meaning: `這張牌代表「打破現狀、重新動起來或被迫支出」，在${focusDesc}上不能再停在原地。`,
+                            events: [
+                                '原本平靜的狀態會被打破，你必須重新回到忙碌節奏或處理突發瑣事。',
+                                '心裡覺得有點悶，很想換個環境、出門走走或花錢買點快樂。',
+                                '拖延休息太久的事情，今天必須正式開工處理了。'
+                            ],
+                            advice: '別再抗拒改變，順勢動起來去處理眼前的事，反而會讓你覺得更踏實。'
+                        },
+                        love: {
+                            meaning: '在感情上，這張牌代表「走出悶悶不樂、重新打開心門」，或家務瑣事引起小摩擦。',
+                            events: [
+                                '前陣子如果對感情提不起勁或冷戰，今天會突然想通、願意主動破冰互動。',
+                                '單身者開始覺得一個人在家太無聊，會想出門參加活動認識新朋友。',
+                                '有伴者要留意家務分工或生活小習慣引起的碎念拌嘴。'
+                            ],
+                            advice: '主動走出舒適圈去約會或聊天，好心情會帶來好桃花。'
+                        },
+                        wealth: {
+                            meaning: '在財運上，這張牌代表「打開荷包花錢」，可能是犒賞自己，也可能是被迫支出一筆存款。',
+                            events: [
+                                '會決定花一筆存了很久的錢買心儀已久的物品、旅行或投資學習。',
+                                '家裡的電器、手機或交通工具突然需要修理，必須拿出一筆應急費。',
+                                '放下對存錢數字的過度焦慮，懂得把錢花在提升生活品質上。'
+                            ],
+                            advice: '如果是必要的修理或投資自己就大方花吧，若是衝動購物則記得設定上限。'
+                        },
+                        career: {
+                            meaning: '在工作上，這張牌代表「休息結束、重新上緊發條」，忙碌的工作任務又回來了。',
+                            events: [
+                                '原本以為可以輕鬆度過的一天，可能會被臨時指派的任務打斷。',
+                                '對一成不變的工作內容感到有點煩躁，心裡開始思考要不要換跑道。',
+                                '團隊內部有些行政瑣事需要你花時間協調處理。'
+                            ],
+                            advice: '把心態調整回工作模式，先處理最緊急的三件事就能穩住陣腳。'
+                        }
+                    }
+                },
+                5: {
+                    up: {
+                        general: {
+                            meaning: `這張牌代表「小摩擦、競爭或失落感」，在${focusDesc}上容易遇到考驗耐心的小狀況。`,
+                            events: [
+                                '身邊的人意見很多、容易因為小事起爭執或互相計較。',
+                                '會遇到競爭壓力，或者因為某件事沒達到預期而感到有點失落。',
+                                '其實身邊還有很多支持你的資源，別只盯著不順心的部分看。'
+                            ],
+                            advice: '遇到挑釁或爭執千萬別硬碰硬，退一步把力氣留給真正重要的事。'
+                        },
+                        love: {
+                            meaning: '在感情上，這張牌代表「容易為小事拌嘴或感到失落」，雙方都在氣頭上誰也不讓誰。',
+                            events: [
+                                '容易因為講話語氣、生活瑣事或舊帳跟伴侶起口角，吵贏了卻傷感情。',
+                                '曖昧或單戀的人可能會因為對方沒照你的期待回應而感到失落惋惜。',
+                                '別把注意力全放在失去或沒得到的部分，身邊其實有人默默在關心你。'
+                            ],
+                            advice: '吵架時先按暫停鍵去喝口水，等氣消了再好好溝通，別說傷人的氣話。'
+                        },
+                        wealth: {
+                            meaning: '在財運上，這張牌代表「荷包吃緊、意外花費或財務壓力」，最近手頭要省著點用。',
+                            events: [
+                                '帳單集中到來或臨時有額外開銷，看著存款減少心裡有點慌。',
+                                '買東西容易買貴、投資出現小幅波動，或跟人分帳時覺得自己吃虧。',
+                                '有困難時別一個人硬撐，家人或好朋友其實願意在關鍵時刻幫你一把。'
+                            ],
+                            advice: '這幾天嚴格執行記帳與省錢計畫，避免任何投機或借貸行為。'
+                        },
+                        career: {
+                            meaning: '在工作上，這張牌代表「職場競爭激烈與意見分歧」，開會討論容易火藥味十足。',
+                            events: [
+                                '同事或跨部門之間各有立場、吵成一團，很難達成統一共識。',
+                                '職場上會遇到強勁的競爭對手，或有人在背後搶功勞、搞小動作。',
+                                '工作量多且雜，讓你覺得像同時在跟好幾件事打仗。'
+                            ],
+                            advice: '專注把自己的專業成果做好，不要捲入無意義的辦公室口水戰。'
+                        }
+                    },
+                    rev: {
+                        general: {
+                            meaning: `這張牌代表「衝突化解、看開放下與狀況好轉」，最難熬的摩擦期已經過去了！`,
+                            events: [
+                                '原本僵持不下的爭執或冷戰，今天會迎來和解與緩和的轉機。',
+                                '你終於看開了某件讓你糾結很久的事，決定不再跟爛人爛事內耗。',
+                                '財務或情緒上的低潮開始明顯回溫，生活重新步上正軌。'
+                            ],
+                            advice: '放下輸贏與執念，往前看你會發現心情瞬間輕鬆非常多。'
+                        },
+                        love: {
+                            meaning: '在感情上，這張牌代表「吵架和好、走出失戀陰霾」，感情關係重新回暖。',
+                            events: [
+                                '之前吵架或冷戰的伴侶，今天會有一方先軟化態度示好，把心結解開。',
+                                '單身或失戀者終於走出過去的遺憾，準備好重新開心迎接新桃花。',
+                                '你看清了某段消耗你的曖昧關係，決定瀟灑轉身不再委屈自己。'
+                            ],
+                            advice: '給彼此一個台階下，真誠擁抱或一句「沒事了」就能化解所有不愉快。'
+                        },
+                        wealth: {
+                            meaning: '在財運上，這張牌代表「財務危機解除與手頭回溫」，最吃緊的日子過去了！',
+                            events: [
+                                '會找到新的賺錢門路、收到補助退款或延遲的款項終於入帳。',
+                                '原本虧損或卡住的財務狀況開始好轉，經濟壓力明顯減輕。',
+                                '停止了無謂的破財開銷，重新找回理財的節奏感。'
+                            ],
+                            advice: '吸取之前的花錢教訓，接下來一步步把緊急預備金存回來就好。'
+                        },
+                        career: {
+                            meaning: '在工作上，這張牌代表「職場紛爭平息、達成共識」，工作氣氛重新恢復和諧。',
+                            events: [
+                                '原本意見不合的團隊或客戶，今天終於找到雙方都能接受的折衷方案。',
+                                '你決定退出一場無意義的職場惡性競爭，把時間留給真正能累積實力的事。',
+                                '前陣子被刁難的專案今天順利過關，讓你鬆了一大口氣。'
+                            ],
+                            advice: '求同存異就能順利推進工作，把精力放在產出高品質的成果上。'
+                        }
+                    }
+                },
+                6: {
+                    up: {
+                        general: {
+                            meaning: `這張牌代表「順利過渡、貴人相助與好消息」，在${focusDesc}上正往越來越好的方向走。`,
+                            events: [
+                                '最混亂或壓力最大的階段已經解除，事情正一步步往平穩順利發展。',
+                                '今天很容易遇到貴人幫忙、被人讚美肯定，或與老朋友開心敘舊。',
+                                '適合出差、旅行、換環境，或接受身邊人給你的善意支持。'
+                            ],
+                            advice: '懷抱感恩的心接受別人的幫助與讚美，好運正順著風向吹向你！'
+                        },
+                        love: {
+                            meaning: '在感情上，這張牌代表「溫暖陪伴、老友重逢與感情升溫」，相處充滿安全感與甜度。',
+                            events: [
+                                '伴侶會給你滿滿的體貼與肯定，兩個人相處像老朋友一樣自在又甜蜜。',
+                                '很久沒聯絡的老同學、舊識或前任可能會突然傳訊息找你敘舊。',
+                                '單身者容易在懷舊場合、老地方或透過熟人介紹認識溫暖可靠的對象。'
+                            ],
+                            advice: '多跟對方分享生活中的快樂小事，真誠的陪伴就是感情最好的保鮮劑。'
+                        },
+                        wealth: {
+                            meaning: '在財運上，這張牌代表「貴人金援、獎金進帳與互惠雙贏」，金錢流動非常順暢。',
+                            events: [
+                                '會收到獎金、紅包、客戶準時付款，或有人請客吃飯、送你實用禮物。',
+                                '你的付出會得到非常公平合理的金錢回報，甚至有額外打賞或折扣。',
+                                '行有餘力時請身邊人喝杯飲料，會為你帶來更旺的好人緣與財氣。'
+                            ],
+                            advice: '大方接受別人的饋贈與好意，善意的金錢流動會讓你越來越富足。'
+                        },
+                        career: {
+                            meaning: '在工作上，這張牌代表「大獲全勝、公開表揚與職場貴人」，你的努力終於被看見了！',
+                            events: [
+                                '提案順利通過、業績達標或考試過關，獲得主管與同事的公開讚美。',
+                                '在團隊中很有面子，別人會主動向你請教或把好資源介紹給你。',
+                                '出差、外派或轉換新部門的過程非常順利，很快就能適應新環境。'
+                            ],
+                            advice: '大方展現你的自信與專業成果，這是你應得的榮耀與肯定！'
+                        }
+                    },
+                    rev: {
+                        general: {
+                            meaning: `這張牌代表「舊問題回頭、沉溺過去或小心吃虧」，在${focusDesc}上要避免重蹈覆轍。`,
+                            events: [
+                                '原本以為已經解決的舊麻煩或舊情緒，今天可能又會跑出來刷存在感。',
+                                '出門行程容易遇到小延誤，或者期待的表揚與回饋晚一點才到。',
+                                '在人情或金錢上要留意界線，別因為心軟而讓自己吃暗虧。'
+                            ],
+                            advice: '把沒收尾的舊問題徹底處理乾淨，勇敢往前看別再一直回頭。'
+                        },
+                        love: {
+                            meaning: '在感情上，這張牌代表「別沉溺過去舊帳」或「感情付出不對等」，需要重新找回平衡。',
+                            events: [
+                                '容易一直拿現在的對象跟前任比較，或者在吵架時翻出陳年舊帳。',
+                                '過去的舊情人或曖昧對象可能會突然出現打擾你現在平靜的生活。',
+                                '在關係裡覺得自己付出太多、對方卻視為理所當然，心裡有點不平衡。'
+                            ],
+                            advice: '過去的人事物就留在過去吧，把溫柔留給眼前真正珍惜你的人。'
+                        },
+                        wealth: {
+                            meaning: '在財運上，這張牌代表「小心借錢不還、人情破財或付出與回報不成正比」。',
+                            events: [
+                                '有人可能會開口向你借錢周轉，或要你幫忙代墊費用，收回來會很麻煩。',
+                                '買東西、團購分帳時容易算錯錢而自己默默吸收差額吃虧。',
+                                '覺得自己加班工作很辛苦，但薪水獎金卻沒有成正比。'
+                            ],
+                            advice: '今天「親兄弟明算帳」，借錢與擔保一律婉拒，保護好自己的荷包。'
+                        },
+                        career: {
+                            meaning: '在工作上，這張牌代表「功勞暫時延遲被看見」或「舊專案問題又回頭找你」。',
+                            events: [
+                                '之前結案的舊文件或舊客戶可能會突然冒出問題需要你回頭處理。',
+                                '明明做了很多事，公開表揚或升遷機會卻差一點點才輪到你。',
+                                '如果最近剛取得一點小成績，要特別小心別因為太驕傲而粗心出錯。'
+                            ],
+                            advice: '保持低調謙虛、把舊問題徹底收尾，你的實力晚一點一定會獲得回報。'
+                        }
+                    }
+                },
+                7: {
+                    up: {
+                        general: {
+                            meaning: `這張牌代表「謹慎評估、堅守立場或選項太多」，在${focusDesc}上需要保持清醒頭腦。`,
+                            events: [
+                                '眼前的選項或誘惑很多，別被表面華麗的包裝迷惑，要看清實際價值。',
+                                '會遇到有人來挑戰你的立場或測試你的底線，只要堅持住就能守住成果。',
+                                '重要事情務必親自查證細節，別輕信別人的口頭保證。'
+                            ],
+                            advice: '保持清醒務實，挑一個最可靠、最可行的目標專心執行就好。'
+                        },
+                        love: {
+                            meaning: '在感情上，這張牌代表「桃花選項多但真假難辨」，要看清對方是真心還是玩玩而已。',
+                            events: [
+                                '單身者身邊可能出現好幾個看似不錯的對象，讓你眼花撩亂不知道選誰。',
+                                '要小心有人在感情裡隱瞞真實狀態（例如其實有伴侶或同時跟多人曖昧）。',
+                                '有伴者會遇到外界誘惑或意見干擾，需要堅定立場守護彼此的感情。'
+                            ],
+                            advice: '別被甜言蜜語冲昏頭，多觀察對方在細節上是不是真的誠實可靠。'
+                        },
+                        wealth: {
+                            meaning: '在財運上，這張牌代表「耐心等待投資發酵」並「提防話術陷阱」，穩健評估最重要。',
+                            events: [
+                                '之前的存錢或理財計畫已經看到一點小成果，但還需要時間醞釀才會大豐收。',
+                                '購物、簽約或投資時容易遇到誇大不實的話術，一定要看清小字條款。',
+                                '今天適合檢視過去的消費習慣，把沒必要的開銷砍掉。'
+                            ],
+                            advice: '別貪圖快速暴利，耐心等待長期複利發酵，花錢前務必多方比價。'
+                        },
+                        career: {
+                            meaning: '在工作上，這張牌代表「堅守立場迎戰挑戰」，只要你不退縮就能守住自己的成果。',
+                            events: [
+                                '開會或執行專案時會有人質疑你的做法，需要你拿出數據與實力捍衛立場。',
+                                '手頭上的工作需要一點時間發酵才能看到業績，現在別急著自我懷疑。',
+                                '職場上防人之心不可無，重要的檔案與功勞要記得留存紀錄。'
+                            ],
+                            advice: '站穩腳步別輕易妥協，你有足夠的專業能力應付眼前的考驗。'
+                        }
+                    },
+                    rev: {
+                        general: {
+                            meaning: `這張牌代表「看清真相、及時停損或壓力過大」，你終於從幻想或糾結中清醒了。`,
+                            events: [
+                                '某個隱瞞的秘密或誇大的謊言會被揭穿，讓你看清事實真相。',
+                                '你決定不再在沒回報的事情上白費力氣，果斷停損調整方向。',
+                                '若是權杖七逆位，則提醒你別一個人硬扛所有壓力，該放手就放手。'
+                            ],
+                            advice: '看清真相是好事，及時停損就能把時間與精力留給真正值得的人事物。'
+                        },
+                        love: {
+                            meaning: '在感情上，這張牌代表「從幻想中清醒、看清對方真面目」，不再為不值得的人內耗。',
+                            events: [
+                                '你突然看清某個曖昧對象其實沒那麼喜歡你，決定不再自作多情。',
+                                '原本隱瞞的小秘密或謊言被拆穿，雖然有點衝擊但反而讓你徹底死心或坦白。',
+                                '伴侶之間把不切實際的期待放下，開始用更務實的方式磨合相處。'
+                            ],
+                            advice: '清醒是幸福的開始，離開錯的人，對的人才有空間走進你的生命。'
+                        },
+                        wealth: {
+                            meaning: '在財運上，這張牌代表「及時停損止血、躲過破財陷阱」，你的理智救了你的荷包！',
+                            events: [
+                                '幸好你及時看穿了某個投資或網購話術的破綻，成功避開一筆損失。',
+                                '發現某個副業或投資標的根本賺不到錢，今天果斷停損退出。',
+                                '打消了衝動買奢侈品的念頭，把錢穩穩留在帳戶裡。'
+                            ],
+                            advice: '停損不是失敗，而是最高明的理財智慧，今天守住本金就是賺到。'
+                        },
+                        career: {
+                            meaning: '在工作上，這張牌代表「停止無效忙碌、重新調整工作策略」，別再做白工了。',
+                            events: [
+                                '發現目前的工作方法效率很低，今天會決定換一套更聰明的做法。',
+                                '被接二連三的雜事壓得有點喘不過氣，需要向主管反映調整工作量。',
+                                '某個隱瞞的工作疏失會浮上檯面，主動坦白處理就能順利化解。'
+                            ],
+                            advice: '挑最重要的核心任務先完成，沒效益的瞎忙就果斷放掉吧。'
+                        }
+                    }
+                },
+                8: {
+                    up: {
+                        general: {
+                            meaning: `這張牌代表「專注執行、快速進展或果斷轉身」，在${focusDesc}上會有非常明確的推進。`,
+                            events: [
+                                '若是權杖八，今天消息飛快、事情進度神速；若是金幣八，專心做事就能穩穩收穫。',
+                                '若是杯子八，你會果斷離開不再適合你的環境；若是劍八，別自己嚇自己，其實隨時有出路。',
+                                '整體來說，今天只要聚焦在一件事上，執行力會非常驚人。'
+                            ],
+                            advice: '把注意力集中在一件事上做到極致，別讓無謂的擔心困住你的腳步。'
+                        },
+                        love: {
+                            meaning: '在感情上，這張牌代表「關係快速升溫」或「果斷離開不適合的消耗局」。',
+                            events: [
+                                '若是權杖八，曖昧對象會突然密集傳訊息給你，感情進展超級快！',
+                                '若是杯子八，你會想通並果斷放棄一段沒結果的單戀或消耗你的關係。',
+                                '有伴者只要願意打破心防溝通，原本卡住的相處問題馬上就能解決。'
+                            ],
+                            advice: '順從內心最真實的感受，適合的就大胆靠近，不適合的就瀟灑轉身。'
+                        },
+                        wealth: {
+                            meaning: '在財運上，這張牌代表「一分耕耘一分收穫」，靠專業技術與細心就能穩穩賺錢。',
+                            events: [
+                                '工作訂單、客戶付款或專案進度進展神速，很快就能看到實質進帳。',
+                                '你的細心與專業度會為你贏得客戶加碼或長期合作的機會。',
+                                '適合今天精進一項能幫你加薪的實用技能，或整理財務數據。'
+                            ],
+                            advice: '踏踏實實把本業細節做好，你的專業實力就是最可靠的提款機。'
+                        },
+                        career: {
+                            meaning: '在工作上，這張牌代表「超高專注力與神速進度」，今天處理業務的效率爆表！',
+                            events: [
+                                '會連續收到好幾封重要確認信、訂單或審核通過的好消息。',
+                                '非常專注在寫報告、做設計或處理技術問題上，產出品質極高。',
+                                '原本拖延很久的流程今天會突然全部打通、順利推進。'
+                            ],
+                            advice: '把握今天超高的工作專注度，把最需要細心或趕進度的案子一口氣完成！'
+                        }
+                    },
+                    rev: {
+                        general: {
+                            meaning: `這張牌代表「找到出口解脫」或「進度延誤分心」，在${focusDesc}上正在經歷轉折。`,
+                            events: [
+                                '若是劍八逆位，困擾你很久的枷鎖終於解開，你找到了突破現狀的新出路！',
+                                '若是權杖八或金幣八逆位，則要小心今天容易分心粗心，導致進度小延誤。',
+                                '訊息溝通時多確認一遍，避免漏看關鍵字產生誤會。'
+                            ],
+                            advice: '放慢腳步保持細心，困住你的限制其實已經解開，大膽往前走吧。'
+                        },
+                        love: {
+                            meaning: '在感情上，這張牌代表「終於想通解脫」或「溝通誤會延遲」，別再原地打轉。',
+                            events: [
+                                '之前在感情裡覺得很委屈、動彈不得的你，今天會突然想通並找回自我。',
+                                '傳訊息或約會時間容易出現溝通誤差，導致雙方稍微等了一下。',
+                                '明明知道某段關係已經沒意義，別再因為害怕孤單而捨不得放手。'
+                            ],
+                            advice: '把愛留給讓你有安全感的人，約會時間與地點出門前再確認一次。'
+                        },
+                        wealth: {
+                            meaning: '在財運上，這張牌代表「粗心漏財或進帳延遲」，處理金錢細節不能敷衍了事。',
+                            events: [
+                                '轉帳、報帳或結帳時容易因為分心而算錯數字，務必多核對一遍。',
+                                '原本預期今天會收到的款項或訂單可能會因為行政延誤而晚幾天。',
+                                '對無聊的賺錢方式感到厭煩，小心因此偷工減料影響收入。'
+                            ],
+                            advice: '今天處理任何跟錢有關的數字都慢下來算兩遍，就能完全避開破財。'
+                        },
+                        career: {
+                            meaning: '在工作上，這張牌代表「突破職場瓶頸」或「小心粗心退件」，專注度是今天關鍵。',
+                            events: [
+                                '困擾你很久的工作難題今天會突然找到解決辦法，壓力大幅減輕。',
+                                '但處理重複性文書時容易心不在焉，交件前一定要檢查錯字與格式。',
+                                '發出去的重要信件或訊息最好打電話確認對方有收到。'
+                            ],
+                            advice: '累了就起來喝杯水休息 5 分鐘，保持清醒才能零失誤交差。'
+                        }
+                    }
+                },
+                9: {
+                    up: {
+                        general: {
+                            meaning: `這張牌代表「豐收滿足與最後衝刺」，在${focusDesc}上你已經累積了非常雄厚的實力。`,
+                            events: [
+                                '若是杯子九，這是著名的「願望成真牌」，今天心想事成、吃喝玩樂超開心！',
+                                '若是金幣九，代表你靠自己就過得超好，財務與生活都非常獨立富足。',
+                                '若是權杖九，再撐過最後一關就成功了；若是劍九，別在半夜自己嚇自己。'
+                            ],
+                            advice: '相信你過去累積的實力與福氣，放輕鬆享受成果，別給自己無謂的焦慮。'
+                        },
+                        love: {
+                            meaning: '在感情上，這張牌代表「魅力十足、享受被愛或享受單身」，整體感情狀態非常滿足。',
+                            events: [
+                                '單身者把自己的生活過得非常精彩獨立，反而吸引到條件很好的對象靠近。',
+                                '有伴者今天跟另一半相處非常甜蜜滿足，會吃到大餐或達成共同的小願望。',
+                                '若是劍九，則提醒你別在睡前胡思亂想猜疑對方，事實根本沒你想得那麼糟。'
+                            ],
+                            advice: '先把自己寵愛得漂漂亮亮、開開心心，幸福就會自然向你靠攏。'
+                        },
+                        wealth: {
+                            meaning: '在財運上，這張牌代表「財務獨立富足、買得起喜歡的一切」，過去的努力結出甜美果實！',
+                            events: [
+                                '存款與收入讓你非常有底氣，不用看任何人臉色就能買自己喜歡的東西。',
+                                '投資、獎金或副業傳來令人滿意的好消息，心情好到想慶祝。',
+                                '非常適合今天犒賞自己一頓精緻美食或買一件質感好物。'
+                            ],
+                            advice: '盡情享受這份靠自己賺來的富足感，你把財務管理得非常棒！'
+                        },
+                        career: {
+                            meaning: '在工作上，這張牌代表「實力備受肯定、勝利在望」，你已經快要到達終點線了！',
+                            events: [
+                                '專案進入最後收尾階段，雖然過程有點累，但成果會非常漂亮。',
+                                '你在專業領域已經建立起不可取代的地位，客戶與主管都非常依賴你。',
+                                '獨立作業的能力極強，一個人就能把整個案子處理得妥妥當當。'
+                            ],
+                            advice: '堅持住最後一哩路，完成後就可以好好放鬆慶祝這場漂亮勝仗了！'
+                        }
+                    },
+                    rev: {
+                        general: {
+                            meaning: `這張牌代表「焦慮解除好轉」或「防過度放縱虛榮」，在${focusDesc}上需要找回平衡。`,
+                            events: [
+                                '前陣子讓你失眠擔心的壞事並沒有發生，心情正在慢慢平復好轉。',
+                                '小心今天吃喝玩樂過度放縱，或者為了面子而打腫臉充胖子花錢。',
+                                '試著卸下過重的防備心，讓身邊關心你的人分擔一點壓力。'
+                            ],
+                            advice: '量力而為、知足常樂，今晚早點關燈睡個好覺比什麼都重要。'
+                        },
+                        love: {
+                            meaning: '在感情上，這張牌代表「放下不安與猜忌」，或者「表面光鮮但內心有點孤單」。',
+                            events: [
+                                '原本在感情裡的不安與胡思亂想今天會慢慢散去，你願意信任對方了。',
+                                '別為了在社群媒體上放閃或撐面子而勉強維持不適合的互動。',
+                                '工作太忙忽略了陪伴，今晚適合放下手機跟伴侶好好聊聊天。'
+                            ],
+                            advice: '真誠脆弱一點沒關係，跟愛人或好友傾訴心事會讓你覺得很溫暖。'
+                        },
+                        wealth: {
+                            meaning: '在財運上，這張牌代表「小心虛榮消費或吃喝破財」，看緊荷包別打腫臉充胖子。',
+                            events: [
+                                '容易為了面子請客、買名牌或聚餐吃喝過度而花了一大筆錢。',
+                                '表面上看起來手頭很寬裕，但私底下其實有點擔心下個月的帳單。',
+                                '原本擔心的財務漏洞今天會找到解決辦法，鬆了一口氣。'
+                            ],
+                            advice: '面子不值錢，存款才是真的，今天吃喝消費適可而止就好。'
+                        },
+                        career: {
+                            meaning: '在工作上，這張牌代表「壓力警訊解除」或「別再單打獨鬥硬撐」，學會求助會更順利。',
+                            events: [
+                                '原本擔心會出大包的案子順利過關，懸著的一顆心終於放下來。',
+                                '別因為太防備同事而把所有工作都攬在自己身上，適度分工才不會累垮。',
+                                '身體發出疲勞訊號，提醒你今晚絕對不要再熬夜加班。'
+                            ],
+                            advice: '信任團隊夥伴、適度開口求助，你不需要一個人扛起全世界。'
+                        }
+                    }
+                },
+                10: {
+                    up: {
+                        general: {
+                            meaning: `這張牌代表「大圓滿豐收」或「舊階段徹底結束」，在${focusDesc}上迎來最重要的轉折點。`,
+                            events: [
+                                '若是金幣十或杯子十，今天是家族和樂、財富大豐收的超級好日子！',
+                                '若是權杖十，代表責任太重快扛不住了，記得適度放手。',
+                                '若是劍十，代表最痛苦的事情終於徹底結束，接下來只會越來越好。'
+                            ],
+                            advice: '階段性任務已經完成，該慶祝的就盡情慶祝，該放下的就徹底放下！'
+                        },
+                        love: {
+                            meaning: '在感情上，這張牌代表「幸福圓滿、論及婚嫁」或「痛苦關係徹底畫下句點」。',
+                            events: (card.category === 'coppe' || card.category === 'denari') ? [
+                                '跟伴侶與雙方家人的相處非常和諧幸福，有見家長、同居或結婚的好兆頭。',
+                                '感情關係非常穩定長久，讓你感受到滿滿的歸屬感與被愛。',
+                                '單身者容易在家族聚會或親友介紹中遇到適合走入婚姻的對象。'
+                            ] : [
+                                '若是一段讓你痛苦很久的關係，今天會徹底結束、不再繼續折磨你。',
+                                '在感情裡扛了太多責任與委屈，今天需要跟對方好好溝通分擔。',
+                                '最壞的情況已經過去，接下來你的感情運只會往上走。'
+                            ],
+                            advice: (card.category === 'coppe' || card.category === 'denari')
+                                ? '珍惜眼前的幸福時光，多花點時間陪伴家人與愛人。'
+                                : '既然已經走到盡頭就別再回頭，清空心房才能迎接真正的幸福。'
+                        },
+                        wealth: {
+                            meaning: '在財運上，這張牌代表「財富大豐收、家庭財務喜事」，是物質與金錢的圓滿吉兆！',
+                            events: [
+                                '會有大筆獎金、分紅、加薪入帳，或家人長輩給你實質的財務支持。',
+                                '適合今天討論買房、長期理財、保險規劃或家族共同投資。',
+                                '工作專案完美收官，帶來長期且穩定的現金流回報。'
+                            ],
+                            advice: '好好規劃這筆豐收的財富，並把這份喜悅與最親近的家人分享！'
+                        },
+                        career: {
+                            meaning: '在工作上，這張牌代表「專案完美收官、地位穩固」，但也提醒別讓過度責任壓垮自己。',
+                            events: [
+                                '長期努力的大案子今天正式圓滿結案，為公司與自己賺進漂亮業績。',
+                                '工作量達到最高峰，雖然成果豐碩，但記得把後續維護交接給團隊。',
+                                '在公司裡的地位更加穩固，成為不可或缺的核心人物。'
+                            ],
+                            advice: '慶祝專案成功之餘，也要學會把非核心的雜事授權出去，保護好健康。'
+                        }
+                    },
+                    rev: {
+                        general: {
+                            meaning: `這張牌代表「卸下重擔、谷底反彈」或「留意家庭金錢摩擦」，整體正往輕鬆的方向轉變。`,
+                            events: [
+                                '前陣子的低潮、重擔與不順今天開始明顯好轉，你終於可以喘口氣了！',
+                                '你決定放下過重的責任與完美主義，生活節奏變得輕鬆許多。',
+                                '若牽涉到家人或團隊的錢財分配，今天務必講清楚避免拌嘴。'
+                            ],
+                            advice: '最難熬的關卡你已經撐過去了，拍拍身上的灰塵輕鬆出發吧！'
+                        },
+                        love: {
+                            meaning: '在感情上，這張牌代表「感情低潮谷底反彈」或「留意家人與生活瑣事摩擦」。',
+                            events: [
+                                '前陣子感情上的低潮與痛苦今天開始好轉，你的心情開朗許多。',
+                                '有伴者要留意因為家務分工、長輩意見或家庭開銷跟另一半拌嘴。',
+                                '放下在感情裡討好對方的重擔，做回真實的自己反而相處更自在。'
+                            ],
+                            advice: '家是講愛的地方不是講理的地方，多一點體諒就能化解家庭小摩擦。'
+                        },
+                        wealth: {
+                            meaning: '在財運上，這張牌代表「防家庭金錢糾紛」或「長期財務壓力終於卸下」。',
+                            events: [
+                                '容易跟家人或伴侶因為家用開銷、買房預算或借錢問題產生意見不合。',
+                                '原本背負的某筆分期付款或財務重擔終於繳清、鬆了一口氣。',
+                                '原本以為穩賺的長期投資可能會出現小波動，需要重新檢視。'
+                            ],
+                            advice: '牽涉到家人或合夥人的金錢問題一定要白紙黑字算清楚，別含糊帶過。'
+                        },
+                        career: {
+                            meaning: '在工作上，這張牌代表「終於卸下過重包袱、谷底反彈」，職場運勢開始回升！',
+                            events: [
+                                '原本壓得你喘不過氣的繁重任務終於交接出去，工作效率反而變更好。',
+                                '前陣子的職場低潮與不順今天明顯好轉，新的好機會正在向你招手。',
+                                '推掉不合理的加班與無效應酬，重新找回工作與生活的平衡。'
+                            ],
+                            advice: '你已經從最辛苦的階段熬過來了，接下來穩穩發揮實力就會越來越順！'
+                        }
+                    }
+                }
+            };
+
+            const tpl = pipTemplates[n] || pipTemplates[1];
+            const dir = isReversed ? 'rev' : 'up';
+            const result = tpl[dir][topic] || tpl[dir].general;
+
+            return {
+                shortTag: isReversed ? card.revShortTag : card.upShortTag,
+                meaning: result.meaning,
+                events: result.events,
+                advice: result.advice
+            };
+        }
+
+        // ==========================================
+        // 4. 美式復古星象牌背與四花色木刻網點 SVG 生成器
+        // ==========================================
+        function getCardBackSVG() {
+            return `
+            <svg viewBox="0 0 220 340" style="width:100%;height:100%;display:block;" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern id="retroBackDots" x="0" y="0" width="12" height="12" patternUnits="userSpaceOnUse">
+                        <circle cx="2" cy="2" r="1.15" fill="#D99B26" opacity="0.38"/>
+                    </pattern>
+                </defs>
+                <rect width="220" height="340" fill="#3B5948"/>
+                <rect width="220" height="340" fill="url(#retroBackDots)"/>
+                <rect x="10" y="10" width="200" height="320" rx="10" fill="none" stroke="#D99B26" stroke-width="2.5"/>
+                <rect x="16" y="16" width="188" height="308" rx="7" fill="none" stroke="#F4ECD8" stroke-width="1" stroke-dasharray="4 3"/>
+
+                <path d="M26 26 L29 33 L36 36 L29 39 L26 46 L23 39 L16 36 L23 33 Z" fill="#C85A32"/>
+                <path d="M194 26 L197 33 L204 36 L197 39 L194 46 L191 39 L184 36 L191 33 Z" fill="#C85A32"/>
+                <path d="M26 314 L29 307 L36 304 L29 301 L26 294 L23 301 L16 304 L23 307 Z" fill="#C85A32"/>
+                <path d="M194 314 L197 307 L204 304 L197 301 L194 294 L191 301 L184 304 L191 307 Z" fill="#C85A32"/>
+
+                <g transform="translate(110, 170)">
+                    <g stroke="#D99B26" stroke-width="1.3" opacity="0.72">
+                        <line x1="0" y1="-84" x2="0" y2="84"/>
+                        <line x1="-84" y1="0" x2="84" y2="0"/>
+                        <line x1="-60" y1="-60" x2="60" y2="60"/>
+                        <line x1="60" y1="-60" x2="-60" y2="60"/>
+                    </g>
+                    <polygon points="0,-78 52,0 0,78 -52,0" fill="#3B5948" stroke="#F4ECD8" stroke-width="2"/>
+                    <circle cx="0" cy="0" r="42" fill="#C85A32" stroke="#2B2118" stroke-width="2"/>
+                    <circle cx="0" cy="0" r="32" fill="#3B5948" stroke="#D99B26" stroke-width="1.5"/>
+                    <path d="M-8 -16 A 18 18 0 1 0 14 14 A 14 14 0 1 1 -8 -16 Z" fill="#D99B26"/>
+                    <path d="M10 -12 L12 -5 L19 -3 L12 -1 L10 6 L8 -1 L1 -3 L8 -5 Z" fill="#F4ECD8"/>
+                </g>
+
+                <text x="110" y="52" text-anchor="middle" fill="#F4ECD8" font-family="Cinzel, serif" font-size="9" letter-spacing="3" font-weight="bold">ITALIAN TAROCCHI</text>
+                <text x="110" y="294" text-anchor="middle" fill="#F4ECD8" font-family="Cinzel, serif" font-size="9" letter-spacing="3" font-weight="bold">56 CARDS • 4 SUITS</text>
+            </svg>`;
+        }
+
+        function getCardIllustrationSVG(card) {
+            const rankBadge = `
+                <circle cx="90" cy="102" r="24" fill="#FAF4E6" stroke="#2B2118" stroke-width="2.5"/>
+                <text x="90" y="108" text-anchor="middle" fill="#2B2118" font-family="Cinzel, serif" font-size="15" font-weight="900">${card.rankNumeral}</text>
+            `;
+
+            const crownTop = card.isCourt ? `
+                <path d="M66 28 L75 14 L90 24 L105 14 L114 28 Z" fill="#D99B26" stroke="#2B2118" stroke-width="2.2"/>
+                <circle cx="75" cy="12" r="2.5" fill="#C85A32"/>
+                <circle cx="90" cy="11" r="2.5" fill="#C85A32"/>
+                <circle cx="105" cy="12" r="2.5" fill="#C85A32"/>
+            ` : '';
+
+            const artMap = {
+                suit_spade: `
+                    <line x1="38" y1="162" x2="142" y2="38" stroke="#3B5948" stroke-width="8" stroke-linecap="round"/>
+                    <line x1="142" y1="162" x2="38" y2="38" stroke="#3B5948" stroke-width="8" stroke-linecap="round"/>
+                    <line x1="38" y1="162" x2="142" y2="38" stroke="#FAF4E6" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="142" y1="162" x2="38" y2="38" stroke="#FAF4E6" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="44" y1="133" x2="67" y2="156" stroke="#A64B38" stroke-width="5.5" stroke-linecap="round"/>
+                    <line x1="136" y1="133" x2="113" y2="156" stroke="#A64B38" stroke-width="5.5" stroke-linecap="round"/>
+                    ${crownTop}
+                    ${rankBadge}
+                `,
+                suit_bastoni: `
+                    <rect x="81" y="32" width="18" height="140" rx="9" fill="#C85A32" stroke="#2B2118" stroke-width="2.5"/>
+                    <path d="M81 66 Q60 56 56 42 Q73 44 81 59" fill="#3B5948" stroke="#2B2118" stroke-width="2"/>
+                    <path d="M99 114 Q120 104 124 90 Q107 92 99 107" fill="#3B5948" stroke="#2B2118" stroke-width="2"/>
+                    <path d="M81 142 Q60 132 56 118 Q73 120 81 135" fill="#D99B26" stroke="#2B2118" stroke-width="2"/>
+                    ${crownTop}
+                    ${rankBadge}
+                `,
+                suit_coppe: `
+                    <path d="M50 44 H130 L117 106 Q90 126 63 106 Z" fill="#D99B26" stroke="#2B2118" stroke-width="2.5"/>
+                    <rect x="82" y="115" width="16" height="36" fill="#C85A32" stroke="#2B2118" stroke-width="2"/>
+                    <path d="M56 160 Q90 143 124 160 Z" fill="#3B5948" stroke="#2B2118" stroke-width="2.5"/>
+                    <path d="M70 44 Q90 25 110 44" fill="none" stroke="#A64B38" stroke-width="3"/>
+                    ${crownTop}
+                    ${rankBadge}
+                `,
+                suit_denari: `
+                    <circle cx="90" cy="102" r="55" fill="#D99B26" stroke="#2B2118" stroke-width="3"/>
+                    <circle cx="90" cy="102" r="45" fill="none" stroke="#2B2118" stroke-width="1.5" stroke-dasharray="4 3"/>
+                    <polygon points="90,56 102,87 135,87 108,107 118,139 90,119 62,139 72,107 45,87 78,87" fill="#C85A32" stroke="#2B2118" stroke-width="2"/>
+                    ${crownTop}
+                    ${rankBadge}
+                `
+            };
+
+            const innerArt = artMap[card.artType] || artMap.suit_denari;
+
+            return `
+            <svg viewBox="0 0 180 200" style="width:100%;height:100%;display:block;" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern id="halftone-${card.fullId}" x="0" y="0" width="8" height="8" patternUnits="userSpaceOnUse">
+                        <circle cx="2" cy="2" r="0.95" fill="#2B2118" opacity="0.14"/>
+                    </pattern>
+                </defs>
+                <rect x="6" y="6" width="168" height="188" rx="8" fill="#EFE4C8" stroke="#2B2118" stroke-width="2"/>
+                <rect x="6" y="6" width="168" height="188" rx="8" fill="url(#halftone-${card.fullId})"/>
+                ${innerArt}
+            </svg>`;
+        }
+
+        // ==========================================
+        // 5. 初始化、三模式切換與主題關鍵字自動偵測
+        // ==========================================
+        window.onload = function () {
+            document.getElementById('topDeckCard').innerHTML = getCardBackSVG();
+            renderCodex();
+        };
+
+        function switchAppMode(mode) {
+            if (isShuffling) return;
+            appMode = mode;
+
+            document.getElementById('tabDailyBtn').classList.toggle('active', mode === 'daily');
+            document.getElementById('tabMonthlyBtn').classList.toggle('active', mode === 'monthly');
+            document.getElementById('tabCodexBtn').classList.toggle('active', mode === 'codex');
+
+            const oracleView = document.getElementById('oracleTabView');
+            const codexView = document.getElementById('codexTabView');
+
+            if (mode === 'codex') {
+                oracleView.classList.add('hidden');
+                codexView.classList.remove('hidden');
+                return;
+            }
+
+            oracleView.classList.remove('hidden');
+            codexView.classList.add('hidden');
+
+            if (drawnCards.length > 0) {
+                resetBoard();
+            } else {
+                const modeLabel = mode === 'daily' ? '今日三牌陣占卜' : '整月 30 天運勢日曆';
+                updateStatus(`已切換至【${modeLabel}】，請選擇想問的主題或輸入問題後點擊抽牌！`);
+            }
+        }
+
+        function detectTopicFromText(text) {
+            const q = text.trim();
+            if (!q) return 'general';
+
+            const loveRegex = /愛|感情|桃花|戀愛|喜歡|曖昧|分手|復合|對象|男友|女友|老公|老婆|婚姻|單身|前任|告白|暈船|另一半|約會|結婚/;
+            const wealthRegex = /錢|財|投資|股票|基金|薪水|加薪|買|花錢|破財|存款|中獎|偏財|正財|生意|訂單|借錢|帳單|房|車|發財|賺/;
+            const careerRegex = /工作|事業|職場|公司|主管|老闆|同事|面試|轉職|離職|升遷|專案|提案|考試|學業|業績|加班|創業|實習/;
+
+            if (loveRegex.test(q)) return 'love';
+            if (wealthRegex.test(q)) return 'wealth';
+            if (careerRegex.test(q)) return 'career';
+            return 'general';
+        }
+
+        function selectTopic(topic) {
+            selectedTopicMode = topic;
+            document.querySelectorAll('.topic-pill').forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.getElementById(`topic-${topic}`);
+            if (activeBtn) activeBtn.classList.add('active');
+
+            syncResolvedTopic();
+        }
+
+        function handleQuestionInput() {
+            syncResolvedTopic();
+        }
+
+        function applySampleQuestion(topic, questionText) {
+            document.getElementById('userQuestion').value = questionText;
+            selectTopic(topic);
+        }
+
+        function syncResolvedTopic() {
+            const qText = document.getElementById('userQuestion').value;
+            if (selectedTopicMode === 'auto') {
+                resolvedTopic = detectTopicFromText(qText);
+            } else {
+                resolvedTopic = selectedTopicMode;
+            }
+
+            const info = TOPIC_LABELS[resolvedTopic];
+            const autoSuffix = selectedTopicMode === 'auto' && qText.trim() ? '（已依問題自動偵測）' : '';
+            document.getElementById('activeTopicIndicator').textContent =
+                `目前解讀視角：${info.icon} ${info.name}${autoSuffix}`;
+
+            // 若已經抽牌，即時更新已翻開的牌義與日曆內容，讓使用者切換主題就能立刻看到對應回饋
+            if (drawnCards.length > 0) {
+                const positions = DYNAMIC_POSITIONS[appMode === 'monthly' ? 'monthly' : 'daily'][resolvedTopic];
+                drawnCards.forEach((item, idx) => {
+                    item.positionTitle = positions[idx].title;
+                    item.positionSubtitle = positions[idx].subtitle;
+                    const reading = getContextualCardReading(item.card, item.isReversed, resolvedTopic);
+                    item.reading = reading;
+                    const chipEl = document.getElementById(`cardChip-${idx}`);
+                    if (chipEl) chipEl.textContent = `⚡ ${reading.shortTag}`;
+                    const slotBadgeEl = document.getElementById(`slotBadge-${idx}`);
+                    if (slotBadgeEl) slotBadgeEl.textContent = item.positionTitle;
+                    const slotSubEl = document.getElementById(`slotSub-${idx}`);
+                    if (slotSubEl) slotSubEl.textContent = item.positionSubtitle;
+                });
+                updateReadingsDisplay();
+            }
+        }
+
+        function updateStatus(msg) {
+            document.getElementById('statusBanner').textContent = msg;
+        }
+
+        // ==========================================
+        // 6. 洗牌與抽牌引擎
+        // ==========================================
+        function startDivination() {
+            if (isShuffling) return;
+            isShuffling = true;
+            syncResolvedTopic();
+
+            document.getElementById('spreadContainer').classList.add('hidden');
+            document.getElementById('individualReadingsSection').classList.add('hidden');
+            document.getElementById('summarySection').classList.add('hidden');
+            document.getElementById('monthlyCalendarSection').classList.add('hidden');
+            document.getElementById('revealAllBtn').classList.add('hidden');
+            document.getElementById('resetBtn').classList.add('hidden');
+
+            const deckVisual = document.getElementById('deckVisual');
+            deckVisual.classList.remove('hidden');
+            deckVisual.classList.add('shuffling');
+
+            const drawBtn = document.getElementById('drawBtn');
+            drawBtn.disabled = true;
+            document.getElementById('drawBtnText').textContent = '洗牌感應中...';
+            const topicName = TOPIC_LABELS[resolvedTopic].name;
+            document.getElementById('deckHint').textContent = `✦ 正在針對【${topicName}】洗開 56 張義大利四花色牌組 ✦`;
+            updateStatus(`正在為您的【${topicName}】問題洗牌，請在心中默念你的疑問...`);
+
+            setTimeout(() => {
+                deckVisual.classList.remove('shuffling');
+                drawBtn.disabled = false;
+                document.getElementById('drawBtnText').textContent = '洗牌並抽出三張牌';
+                isShuffling = false;
+                performCardDraw();
+            }, 900);
+        }
+
+        function performCardDraw() {
+            const deckCopy = [...FULL_ITALIAN_DECK];
+            for (let i = deckCopy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deckCopy[i], deckCopy[j]] = [deckCopy[j], deckCopy[i]];
+            }
+
+            const selectedThree = deckCopy.slice(0, 3);
+            const spreadType = appMode === 'monthly' ? 'monthly' : 'daily';
+            const positions = DYNAMIC_POSITIONS[spreadType][resolvedTopic];
+
+            drawnCards = selectedThree.map((card, index) => {
+                const isReversed = Math.random() < 0.40;
+                const reading = getContextualCardReading(card, isReversed, resolvedTopic);
+                return {
+                    card: card,
+                    isReversed: isReversed,
+                    revealed: false,
+                    positionTitle: positions[index].title,
+                    positionSubtitle: positions[index].subtitle,
+                    reading: reading
+                };
+            });
+
+            document.getElementById('deckVisual').classList.add('hidden');
+            renderSpreadCards();
+
+            document.getElementById('revealAllBtn').classList.remove('hidden');
+            document.getElementById('resetBtn').classList.remove('hidden');
+            const topicName = TOPIC_LABELS[resolvedTopic].name;
+            updateStatus(`已針對【${topicName}】抽出三張牌！點擊牌卡翻開，查看專屬白話解答與事件預測。`);
+        }
+
+        // ==========================================
+        // 7. 渲染三牌陣與 3D 翻牌互動
+        // ==========================================
+        function renderSpreadCards() {
+            const container = document.getElementById('spreadContainer');
+            container.innerHTML = '';
+            container.classList.remove('hidden');
+
+            drawnCards.forEach((item, idx) => {
+                const orientationText = item.isReversed ? '逆位 REVERSED' : '正位 UPRIGHT';
+                const orientationClass = item.isReversed ? 'reversed' : 'upright';
+
+                const slotHTML = `
+                <div class="card-slot">
+                    <div class="slot-header">
+                        <span id="slotBadge-${idx}" class="slot-badge">${item.positionTitle}</span>
+                        <p id="slotSub-${idx}" class="slot-sub">${item.positionSubtitle}</p>
+                    </div>
+
+                    <div class="card-scene" onclick="flipCard(${idx})">
+                        <div id="cardInner-${idx}" class="card-inner">
+                            <!-- 牌背 -->
+                            <div class="card-face card-back">
+                                ${getCardBackSVG()}
+                                <div class="flip-prompt-pill">點擊翻牌 ✦</div>
+                            </div>
+
+                            <!-- 牌面 -->
+                            <div class="card-face card-front">
+                                <div class="card-front-top">
+                                    <span class="card-numeral">${item.card.numeral}</span>
+                                    <span class="orientation-pill ${orientationClass}">${orientationText}</span>
+                                </div>
+
+                                <div class="card-art-frame">
+                                    <div class="card-art-inner ${item.isReversed ? 'is-reversed' : ''}">
+                                        ${getCardIllustrationSVG(item.card)}
+                                    </div>
+                                </div>
+
+                                <div class="card-front-bottom">
+                                    <div class="card-title-zh">
+                                        ${item.card.nameZh} <span style="font-size:0.8rem;color:var(--accent-terracotta);">${item.isReversed ? '(逆)' : '(正)'}</span>
+                                    </div>
+                                    <div class="card-title-it">${item.card.nameIt} • ${item.card.suitName}</div>
+                                    <div id="cardChip-${idx}" class="card-event-chip">⚡ ${item.reading.shortTag}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                `;
+                container.insertAdjacentHTML('beforeend', slotHTML);
+            });
+        }
+
+        function flipCard(index) {
+            if (drawnCards[index].revealed) return;
+
+            drawnCards[index].revealed = true;
+            const cardEl = document.getElementById(`cardInner-${index}`);
+            if (cardEl) {
+                cardEl.classList.add('is-flipped');
+            }
+            updateReadingsDisplay();
+        }
+
+        function revealAllCards() {
+            drawnCards.forEach((_, idx) => {
+                if (!drawnCards[idx].revealed) {
+                    setTimeout(() => flipCard(idx), idx * 180);
+                }
+            });
+        }
+
+        // ==========================================
+        // 8. 渲染白話牌義解析與「月亮給你的綜合解答」
+        // ==========================================
+        function updateReadingsDisplay() {
+            const revealedCount = drawnCards.filter(c => c.revealed).length;
+            const readingsSection = document.getElementById('individualReadingsSection');
+            const readingsList = document.getElementById('individualReadingsList');
+            const topicInfo = TOPIC_LABELS[resolvedTopic];
+
+            if (revealedCount > 0) {
+                readingsSection.classList.remove('hidden');
+                document.getElementById('readingsSectionTitle').textContent =
+                    `✦ 【${topicInfo.name}】專屬解析：這張牌的意思 ＆ 可能會發生的事 ✦`;
+            }
+
+            readingsList.innerHTML = '';
+            drawnCards.forEach((item) => {
+                if (!item.revealed) {
+                    readingsList.insertAdjacentHTML('beforeend', `
+                        <div class="reading-placeholder">
+                            <span style="font-size:1.75rem;margin-bottom:0.4rem;">✦</span>
+                            <p style="font-weight:700;font-size:0.92rem;">${item.positionTitle}</p>
+                            <p style="font-size:0.8rem;margin-top:0.2rem;">尚未翻開此牌</p>
+                        </div>
+                    `);
+                    return;
+                }
+
+                const r = item.reading;
+                const statusLabel = item.isReversed ? '逆位 • 留意變數' : '正位 • 順利推進';
+                const headerClass = item.isReversed ? 'reversed' : 'upright';
+
+                const cardReadingHTML = `
+                <article class="reading-card">
+                    <div>
+                        <div class="reading-card-header ${headerClass}">
+                            <span>${item.positionTitle}</span>
+                            <span style="background:rgba(255,255,255,0.2);padding:2px 8px;border-radius:6px;white-space:nowrap;">${statusLabel}</span>
+                        </div>
+                        <div class="reading-card-body">
+                            <div>
+                                <h4 class="reading-card-title">
+                                    ${item.card.nameZh} <span style="font-size:0.9rem;color:var(--accent-terracotta);">(${item.isReversed ? '逆位' : '正位'})</span>
+                                </h4>
+                                <div class="reading-card-meta">${item.card.suitName} • 聚焦：${topicInfo.name}</div>
+                            </div>
+
+                            <div class="meaning-box">
+                                <div class="meaning-label">📌 【這張牌的意思】（${topicInfo.name}視角）</div>
+                                <p class="meaning-text">${r.meaning}</p>
+                            </div>
+
+                            <div class="events-box">
+                                <div class="events-label">⚡ 【可能會發生什麼事】</div>
+                                <ol class="events-list">
+                                    ${r.events.map(ev => `<li>${ev}</li>`).join('')}
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="reading-card-footer">
+                        <strong style="color:var(--accent-forest);">💡 給你的明確建議：</strong>${r.advice}
+                    </div>
+                </article>
+                `;
+                readingsList.insertAdjacentHTML('beforeend', cardReadingHTML);
+            });
+
+            if (revealedCount === 3) {
+                document.getElementById('revealAllBtn').classList.add('hidden');
+                updateStatus(`三張牌已全數揭曉！請向下查看「月亮給你的綜合解答」與明確行動建議。`);
+                generateMoonlightSummary();
+
+                if (appMode === 'monthly') {
+                    generateMonthly30Days();
+                }
+            } else {
+                updateStatus(`已翻開 ${revealedCount} / 3 張牌，請繼續點擊剩餘牌卡。`);
+            }
+        }
+
+        function generateMoonlightSummary() {
+            const summarySection = document.getElementById('summarySection');
+            summarySection.classList.remove('hidden');
+
+            const [c1, c2, c3] = drawnCards;
+            const userQ = document.getElementById('userQuestion').value.trim();
+            const uprightCount = drawnCards.filter(c => !c.isReversed).length;
+            const topicInfo = TOPIC_LABELS[resolvedTopic];
+            const isDaily = appMode !== 'monthly';
+
+            document.getElementById('summaryTitle').textContent = isDaily
+                ? `🌙 月亮給你的綜合解答（${topicInfo.name}）`
+                : `🌙 月亮給你的整月總結（${topicInfo.name}）`;
+
+            document.getElementById('luckyBadge').textContent =
+                `幸運色：${c2.card.luckyColor} • 幸運數：${c3.card.luckyNumber}`;
+
+            const trendMap = {
+                general: [
+                    '整體走向「非常順暢」：三張牌都是正位，代表事情推進阻力很小，想做的事容易成功，也容易遇到幫你忙的人。',
+                    '整體走向「先小調整、後面順利」：大方向是好的，中間雖然會有一點小插曲或需要溝通的地方，但最後結果是正面的。',
+                    '整體走向「考驗較多、宜守不宜衝」：最近容易遇到突發狀況、進度拖延或跟人意見不合，凡事保守穩健處理最安全。',
+                    '整體走向「壓力偏大、適合休息重整」：三張牌都處於逆位，代表現在不適合硬衝或做重大決定，先把生活節奏整理好最重要。'
+                ],
+                love: [
+                    '感情走向「甜度滿分、進展順利」：三張牌皆為正位，彼此心意相通、互動積極，單身者桃花旺、有伴者感情明顯升溫。',
+                    '感情走向「先磨合溝通、後漸入佳境」：中間雖然可能有一點小誤會或猶豫期，但只要願意坦白講開，最後發展是正向溫暖的。',
+                    '感情走向「考驗安全感、切忌急躁猜疑」：最近容易因為溝通落差、外人八卦或情緒起伏產生摩擦，放慢腳步多傾聽最關鍵。',
+                    '感情走向「需要冷靜空間、先愛自己」：三張逆位代表雙方現在都有些心累或卡關，先別逼對方給答案，把重心放回照顧自己。'
+                ],
+                wealth: [
+                    '財運走向「進帳穩健、財氣亨通」：三張牌皆為正位，正偏財運都很給力，合作成交、獎金入帳或理財規劃都會有實質收穫。',
+                    '財運走向「先謹慎控管、後穩穩入袋」：中間雖然會有一筆計畫內或社交的小開銷，但只要守住原則，最終結算依然是盈餘的。',
+                    '財運走向「防突發破財、守財為上」：最近容易有計畫外開銷、進帳延遲或人情花費，高風險投資與衝動購物一律暫緩。',
+                    '財運走向「荷包偏緊、嚴格止血期」：三張逆位提醒現在絕對不能大意花錢或借貸，把現金緊緊留在身邊就是最好的理財。'
+                ],
+                career: [
+                    '事業走向「表現亮眼、順利過關」：三張牌皆為正位，你的專業能力會被主管與客戶看見，提案、業績與合作都能漂亮達標。',
+                    '事業走向「先克服小卡關、最終交出好成績」：執行過程中難免需要反覆溝通與調整細節，但只要撐過中間考驗，結果一定不會讓你失望。',
+                    '事業走向「職場變數多、穩紮穩打防出錯」：最近容易遇到急件插隊、同事配合度不佳或高壓要求，留下書面紀錄並細心檢查最安全。',
+                    '事業走向「工作倦怠期、先減壓再出發」：三張逆位顯示你目前責任過重或方向卡關，先把手邊最核心的任務收尾，別再硬攬額外工作。'
+                ]
+            };
+
+            const trendIdx = uprightCount === 3 ? 0 : (uprightCount === 2 ? 1 : (uprightCount === 1 ? 2 : 3));
+            const overallTrend = trendMap[resolvedTopic][trendIdx];
+
+            const questionBanner = userQ
+                ? `<p style="background:rgba(244,236,216,0.14);border-left:4px solid var(--accent-mustard);padding:0.55rem 0.9rem;border-radius:6px;color:var(--accent-mustard);font-weight:700;">針對你問的「${escapeHTML(userQ)}」：</p>`
+                : '';
+
+            const c1Event = c1.reading.events[0].replace(/。$/, '');
+            const c2Event = c2.reading.events[0].replace(/。$/, '');
+            const c3Event = c3.reading.events[0].replace(/。$/, '');
+
+            const storyText = isDaily
+                ? `關於你的【${topicInfo.name}】，現在的狀態【${c1.card.nameZh}（${c1.isReversed ? '逆位' : '正位'}）】顯示目前「${c1Event}」；接下來最有可能遇到的事件【${c2.card.nameZh}（${c2.isReversed ? '逆位' : '正位'}）】指出「${c2Event}」；而最後的結果【${c3.card.nameZh}（${c3.isReversed ? '逆位' : '正位'}）】告訴你將會「${c3Event}」。`
+                : `針對你這個月的【${topicInfo.name}】，上旬【${c1.card.nameZh}（${c1.isReversed ? '逆位' : '正位'}）】顯示「${c1Event}」；中旬關鍵轉折【${c2.card.nameZh}（${c2.isReversed ? '逆位' : '正位'}）】有機會「${c2Event}」；而下旬收尾【${c3.card.nameZh}（${c3.isReversed ? '逆位' : '正位'}）】則會看到「${c3Event}」。`;
+
+            document.getElementById('summaryContent').innerHTML = `
+                ${questionBanner}
+                <p class="summary-trend">${overallTrend}</p>
+                <p>${storyText}</p>
+            `;
+
+            document.getElementById('actionAdviceTitle').textContent = isDaily
+                ? `💡 月亮給你的【${topicInfo.name}】明確行動建議`
+                : `💡 月亮給你的整月【${topicInfo.name}】行動指南`;
+            document.getElementById('actionAdviceText').textContent =
+                `1. 面對接下來的狀況：${c2.reading.advice}  2. 為了迎向好結果：${c3.reading.advice}`;
+        }
+
+        // ==========================================
+        // 9. 整月 30 天運勢互動日曆生成與檢視（同步連動所問主題）
+        // ==========================================
+        function generateMonthly30Days() {
+            const calendarSection = document.getElementById('monthlyCalendarSection');
+            calendarSection.classList.remove('hidden');
+
+            const topicInfo = TOPIC_LABELS[resolvedTopic];
+            document.getElementById('calendarMainTitle').textContent =
+                `本月 30 天【${topicInfo.name}】每日事件預測日曆`;
+
+            const [c1, c2, c3] = drawnCards;
+            const baseSeed = (c1.card.id * 7 + c2.card.id * 13 + c3.card.id * 19);
+
+            monthlyDaysData = [];
+            for (let day = 1; day <= 30; day++) {
+                const primaryAnchor = day <= 10 ? c1 : (day <= 20 ? c2 : c3);
+                const phaseName = day <= 10 ? '上旬 • 月首局勢期' : (day <= 20 ? '中旬 • 月中轉折期' : '下旬 • 月末收尾期');
+
+                let dayCardObj;
+                let dayIsReversed;
+
+                if (day === 1 || day === 5 || day === 10) {
+                    dayCardObj = c1.card;
+                    dayIsReversed = (day === 5) ? !c1.isReversed : c1.isReversed;
+                } else if (day === 11 || day === 15 || day === 20) {
+                    dayCardObj = c2.card;
+                    dayIsReversed = (day === 15) ? !c2.isReversed : c2.isReversed;
+                } else if (day === 21 || day === 25 || day === 30) {
+                    dayCardObj = c3.card;
+                    dayIsReversed = (day === 25) ? !c3.isReversed : c3.isReversed;
+                } else {
+                    const cardIdx = (baseSeed + day * 11 + primaryAnchor.card.id) % FULL_ITALIAN_DECK.length;
+                    dayCardObj = FULL_ITALIAN_DECK[cardIdx];
+                    dayIsReversed = ((baseSeed + day * 3) % 5) < 2;
+                }
+
+                const reading = getContextualCardReading(dayCardObj, dayIsReversed, resolvedTopic);
+                const starsCount = dayIsReversed ? 3 : (((day + dayCardObj.id) % 2 === 0) ? 5 : 4);
+
+                monthlyDaysData.push({
+                    day,
+                    phaseName,
+                    card: dayCardObj,
+                    isReversed: dayIsReversed,
+                    reading,
+                    stars: '★'.repeat(starsCount) + '☆'.repeat(5 - starsCount)
+                });
+            }
+
+            renderCalendarGrid();
+            selectCalendarDay(0);
+        }
+
+        function renderCalendarGrid() {
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = monthlyDaysData.map((d, idx) => {
+                const isSelected = idx === selectedDayIndex;
+                const suitEmojiMap = { spade: '⚔️', bastoni: '🪄', coppe: '🏆', denari: '🪙' };
+                const suitIcon = suitEmojiMap[d.card.category] || '✦';
+
+                return `
+                <button class="day-cell ${isSelected ? 'selected' : ''}" onclick="selectCalendarDay(${idx})">
+                    <div class="day-cell-top">
+                        <span class="font-display">DAY ${String(d.day).padStart(2, '0')}</span>
+                        <span>${suitIcon} ${d.card.suitZh}</span>
+                    </div>
+                    <div class="day-cell-card">
+                        ${d.card.nameZh}${d.isReversed ? '(逆)' : '(正)'}
+                    </div>
+                    <div class="day-cell-tag ${d.isReversed ? 'rev' : ''}">
+                        ${d.reading.shortTag}
+                    </div>
+                </button>
+                `;
+            }).join('');
+        }
+
+        function selectCalendarDay(index) {
+            selectedDayIndex = index;
+            const d = monthlyDaysData[index];
+            if (!d) return;
+
+            const topicInfo = TOPIC_LABELS[resolvedTopic];
+            document.getElementById('viewerDayBadge').textContent = `DAY ${String(d.day).padStart(2, '0')}`;
+            document.getElementById('viewerPhaseTag').textContent = `${d.phaseName} • ${topicInfo.name}`;
+            document.getElementById('viewerCardRef').textContent =
+                `當日牌卡：${d.card.nameZh}（${d.isReversed ? '逆位' : '正位'}）`;
+            document.getElementById('viewerEnergyStars').textContent = `運勢指數：${d.stars}`;
+
+            document.getElementById('viewerMeaning').textContent = d.reading.meaning;
+            document.getElementById('viewerEventsList').innerHTML = d.reading.events.map(ev => `<li>${ev}</li>`).join('');
+            document.getElementById('viewerLuckyTip').textContent = d.reading.advice;
+
+            renderCalendarGrid();
+        }
+
+        // ==========================================
+        // 10. 56張義大利四花色牌典渲染與主題切換
+        // ==========================================
+        function filterCodex(category) {
+            currentCodexFilter = category;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.getElementById(`filter-${category}`);
+            if (activeBtn) activeBtn.classList.add('active');
+            renderCodex();
+        }
+
+        function cycleCodexTopic() {
+            const order = ['general', 'love', 'wealth', 'career'];
+            const nextIdx = (order.indexOf(codexTopicView) + 1) % order.length;
+            codexTopicView = order[nextIdx];
+
+            const info = TOPIC_LABELS[codexTopicView];
+            document.getElementById('codexTopicCycleBtn').textContent =
+                `🔍 牌典解讀視角：${info.icon} ${info.name}（點擊切換）`;
+            renderCodex();
+        }
+
+        function renderCodex() {
+            const filtered = FULL_ITALIAN_DECK.filter(card => {
+                if (currentCodexFilter === 'all') return true;
+                return card.category === currentCodexFilter;
+            });
+
+            const topicInfo = TOPIC_LABELS[codexTopicView];
+            const grid = document.getElementById('codexGrid');
+            grid.innerHTML = filtered.map(card => {
+                const upReading = getContextualCardReading(card, false, codexTopicView);
+                const revReading = getContextualCardReading(card, true, codexTopicView);
+
+                return `
+                <div class="codex-item">
+                    <div class="codex-thumb">
+                        ${getCardIllustrationSVG(card)}
+                    </div>
+                    <div class="codex-content">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;border-bottom:1.5px solid rgba(43,33,24,0.2);padding-bottom:0.45rem;margin-bottom:0.55rem;">
+                            <div>
+                                <h4 class="font-serif-tc" style="font-size:1.1rem;font-weight:900;">${card.nameZh}</h4>
+                                <div class="font-display" style="font-size:0.68rem;font-weight:700;color:rgba(43,33,24,0.68);">${card.nameIt} • ${card.suitName}</div>
+                            </div>
+                            <span class="orientation-pill upright" style="white-space:nowrap;">${topicInfo.icon} ${topicInfo.name}</span>
+                        </div>
+
+                        <div class="meaning-box" style="margin-bottom:0.55rem;">
+                            <div class="meaning-label">▲ 正位（${upReading.shortTag}）• 【這張牌的意思】</div>
+                            <p style="font-size:0.84rem;font-weight:700;margin-bottom:0.25rem;">${upReading.meaning}</p>
+                            <p style="font-size:0.8rem;color:rgba(43,33,24,0.9);"><strong>⚡ 可能會發生：</strong>${upReading.events.join(' / ')}</p>
+                        </div>
+
+                        <div class="events-box">
+                            <div class="events-label">▼ 逆位（${revReading.shortTag}）• 【這張牌的意思】</div>
+                            <p style="font-size:0.84rem;font-weight:700;margin-bottom:0.25rem;">${revReading.meaning}</p>
+                            <p style="font-size:0.8rem;color:rgba(43,33,24,0.9);"><strong>⚡ 可能會發生：</strong>${revReading.events.join(' / ')}</p>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 11. 重置牌桌與安全輔助函式
+        // ==========================================
+        function resetBoard() {
+            if (isShuffling) return;
+            drawnCards = [];
+            monthlyDaysData = [];
+
+            document.getElementById('spreadContainer').classList.add('hidden');
+            document.getElementById('spreadContainer').innerHTML = '';
+            document.getElementById('individualReadingsSection').classList.add('hidden');
+            document.getElementById('summarySection').classList.add('hidden');
+            document.getElementById('monthlyCalendarSection').classList.add('hidden');
+            document.getElementById('revealAllBtn').classList.add('hidden');
+            document.getElementById('resetBtn').classList.add('hidden');
+
+            document.getElementById('deckVisual').classList.remove('hidden');
+            document.getElementById('deckHint').textContent = '▲ 點擊 56 張義大利四花色牌組或上方按鈕進行洗牌 ▲';
+
+            const modeLabel = appMode === 'monthly' ? '整月 30 天運勢日曆' : '今日三牌陣占卜';
+            updateStatus(`牌桌已重置（目前模式：【${modeLabel}】），請點擊「洗牌並抽出三張牌」。`);
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>"']/g, function (m) {
+                return ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;'
+                })[m];
+            });
+        }
+    </script>
+</body>
+</html>
