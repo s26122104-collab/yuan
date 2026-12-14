@@ -446,6 +446,18 @@
     let activePopupInterval = null;
 
     // =========================================================================
+    // 工具函式：安全跳義 HTML 字元
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // =========================================================================
     // 工具函式：顯示短暫提示 Toast
     // =========================================================================
     function showToast(message, duration = 2600) {
@@ -922,131 +934,102 @@
 
       let currentIndex = 0;
 
+      function goToSlide(nextIndex) {
+        currentIndex = (nextIndex + items.length) % items.length;
+        popup.setContent(buildPopupDom(currentIndex));
+      }
+
       function buildPopupDom(index) {
         const item = items[index];
         const total = items.length;
 
         const container = document.createElement("div");
         container.className = "flex flex-col bg-[#F4EFE6] text-[#543D37] select-none";
-
-        // 阻擋點擊穿透到地圖
         L.DomEvent.disableClickPropagation(container);
         L.DomEvent.disableScrollPropagation(container);
 
-        // 照片區塊
-        const imgBox = document.createElement("div");
-        imgBox.className = "relative w-full h-56 bg-[#EAE0D5] border-b-2 border-[#543D37] overflow-hidden";
+        // 頂部旅人與時間列
+        const header = document.createElement("div");
+        header.className = "px-3 py-2 pr-10 bg-[#EAE0D5] border-b-2 border-[#543D37] flex items-center justify-between gap-2";
+
+        const authorSpan = document.createElement("span");
+        authorSpan.className = "font-black text-xs text-[#A62639] truncate";
+        authorSpan.textContent = item.userName || "匿名旅人";
+
+        const timeSpan = document.createElement("span");
+        timeSpan.className = "font-retro-mono text-[11px] text-[#543D37]/75 shrink-0";
+        timeSpan.textContent = formatTimestamp(item.timestamp);
+
+        header.appendChild(authorSpan);
+        header.appendChild(timeSpan);
+        container.appendChild(header);
+
+        // 照片與輪播控制區
+        const photoStage = document.createElement("div");
+        photoStage.className = "relative w-full aspect-square bg-[#EAE0D5] overflow-hidden";
 
         const img = document.createElement("img");
         img.src = item.photoUrl || "";
-        img.alt = item.userName || "自拍照片";
-        img.className = "w-full h-full object-cover";
-        imgBox.appendChild(img);
+        img.alt = item.caption || "打卡自拍";
+        img.className = "w-full h-full object-cover block";
+        photoStage.appendChild(img);
 
-        // 多張照片頁碼指示器
         if (total > 1) {
-          const counterTag = document.createElement("div");
-          counterTag.className = "absolute top-2 left-2 px-2 py-0.5 rounded bg-[#543D37]/85 text-[#F4EFE6] font-retro-mono text-xs font-bold border border-[#F4EFE6]";
-          counterTag.textContent = `${index + 1} / ${total}`;
-          imgBox.appendChild(counterTag);
-        }
-
-        container.appendChild(imgBox);
-
-        // 資訊內容區（暱稱、時間、留言）
-        const infoBox = document.createElement("div");
-        infoBox.className = "p-3";
-
-        const headerRow = document.createElement("div");
-        headerRow.className = "flex items-center justify-between gap-2 mb-1.5";
-
-        const nameBadge = document.createElement("span");
-        nameBadge.className = "font-black text-sm text-[#A62639] truncate";
-        nameBadge.textContent = `@${item.userName || "匿名旅人"}`;
-
-        const timeText = document.createElement("span");
-        timeText.className = "font-retro-mono text-[11px] font-bold text-[#2A6F97] shrink-0";
-        timeText.textContent = formatTimestamp(item.timestamp);
-
-        headerRow.appendChild(nameBadge);
-        headerRow.appendChild(timeText);
-        infoBox.appendChild(headerRow);
-
-        const captionText = document.createElement("p");
-        captionText.className = "text-xs font-bold leading-relaxed text-[#543D37] bg-[#FFFDF9] p-2 rounded border border-[#543D37]/30 break-words";
-        captionText.textContent = item.caption || "留下足跡！";
-        infoBox.appendChild(captionText);
-
-        // 多張照片時顯示「◀ 上一張 / 下一張 ▶」手動切換按鈕
-        if (total > 1) {
-          const navRow = document.createElement("div");
-          navRow.className = "flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-[#543D37]/25";
-
           const prevBtn = document.createElement("button");
           prevBtn.type = "button";
-          prevBtn.className = "retro-btn flex-1 py-1 px-2 rounded bg-[#EAE0D5] text-[#543D37] font-bold text-xs cursor-pointer";
-          prevBtn.textContent = "◀ 上一張";
-          L.DomEvent.on(prevBtn, "click", (ev) => {
-            L.DomEvent.stop(ev);
-            currentIndex = (currentIndex - 1 + total) % total;
-            popup.setContent(buildPopupDom(currentIndex));
-            resetAutoSlide();
+          prevBtn.textContent = "‹";
+          prevBtn.className = "absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-[#F4EFE6]/90 border-2 border-[#543D37] font-black text-base flex items-center justify-center shadow";
+          prevBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            goToSlide(index - 1);
           });
 
           const nextBtn = document.createElement("button");
           nextBtn.type = "button";
-          nextBtn.className = "retro-btn flex-1 py-1 px-2 rounded bg-[#2A6F97] text-[#F4EFE6] font-bold text-xs cursor-pointer";
-          nextBtn.textContent = "下一張 ▶";
-          L.DomEvent.on(nextBtn, "click", (ev) => {
-            L.DomEvent.stop(ev);
-            currentIndex = (currentIndex + 1) % total;
-            popup.setContent(buildPopupDom(currentIndex));
-            resetAutoSlide();
+          nextBtn.textContent = "›";
+          nextBtn.className = "absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-[#F4EFE6]/90 border-2 border-[#543D37] font-black text-base flex items-center justify-center shadow";
+          nextBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            goToSlide(index + 1);
           });
 
-          navRow.appendChild(prevBtn);
-          navRow.appendChild(nextBtn);
-          infoBox.appendChild(navRow);
+          const counterBadge = document.createElement("div");
+          counterBadge.className = "absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-[#543D37]/85 text-[#F4EFE6] font-retro-mono text-[11px] font-bold";
+          counterBadge.textContent = `${index + 1} / ${total}`;
+
+          photoStage.appendChild(prevBtn);
+          photoStage.appendChild(nextBtn);
+          photoStage.appendChild(counterBadge);
         }
 
-        container.appendChild(infoBox);
+        container.appendChild(photoStage);
+
+        // 心情留言區
+        const captionBox = document.createElement("div");
+        captionBox.className = "px-3 py-2.5 border-t-2 border-[#543D37] bg-[#FFFDF9]";
+
+        const captionText = document.createElement("p");
+        captionText.className = "text-xs font-bold leading-relaxed break-words";
+        captionText.textContent = item.caption || "在此留下足跡！";
+
+        captionBox.appendChild(captionText);
+        container.appendChild(captionBox);
+
         return container;
       }
 
-      function resetAutoSlide() {
-        if (activePopupInterval) clearInterval(activePopupInterval);
-        if (items.length > 1) {
-          activePopupInterval = setInterval(() => {
-            if (!popup.isOpen()) {
-              clearInterval(activePopupInterval);
-              activePopupInterval = null;
-              return;
-            }
-            currentIndex = (currentIndex + 1) % items.length;
-            popup.setContent(buildPopupDom(currentIndex));
-          }, 2500);
-        }
+      popup.setContent(buildPopupDom(0));
+
+      if (items.length > 1) {
+        activePopupInterval = setInterval(() => {
+          goToSlide(currentIndex + 1);
+        }, 2500);
       }
-
-      // 初次設定 Popup 內容並啟動 2.5 秒自動輪播
-      popup.setContent(buildPopupDom(currentIndex));
-      resetAutoSlide();
     }
 
     // =========================================================================
-    // HTML 跳脫防呆
+    // 啟動應用程式
     // =========================================================================
-    function escapeHtml(str) {
-      if (!str) return "";
-      return String(str)
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """)
-        .replace(/'/g, "'");
-    }
-
-    // 啟動初始化
     initLoginForm();
     initControlButtons();
   </script>
