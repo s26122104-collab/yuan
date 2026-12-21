@@ -215,7 +215,7 @@
         }
 
         .progress-fill {
-            width: 43.75%; /* 已更新：7 / 16 = 43.75% */
+            width:50%; /* 已更新：8 / 16 =50% */
             height: 100%;
             background: linear-gradient(90deg, var(--pink-lavender), var(--reseda-green), var(--butter-yellow));
             border-right: 2px solid var(--vandyke);
@@ -487,7 +487,7 @@
                 <div class="progress-bar">
                     <div class="progress-fill"></div>
                 </div>
-                <span>7 / 16</span>
+                <span>8 / 16</span>
             </div>
         </header>
 
@@ -556,9 +556,17 @@
                 </div>
                 <div class="btn-title">Week 7-留下你的蹤跡 | 好友自拍足跡地圖</div>
             </a>
+            
+            <!-- 按鈕 8 (已解鎖：期末專題) -->
+            <a href="w8/index.html" class="menu-btn unlocked btn-8">
+                <div class="btn-tag">
+                    <span>STAGE 08</span>
+                    <span>★ OPEN</span>
+                </div>
+                <div class="btn-title">Week 8-期末專題-烘焙記事本</div>
+            </a>
 
-            <!-- 按鈕 8 ~ 16 (未解鎖) -->
-            <div class="menu-btn locked"><div class="btn-tag"><span>STAGE 08</span><span class="lock-icon">🔒</span></div><div class="btn-title">Week 8-未解鎖任務</div></div>
+            <!-- 按鈕 9 ~ 16 (未解鎖) -->
             <div class="menu-btn locked"><div class="btn-tag"><span>STAGE 09</span><span class="lock-icon">🔒</span></div><div class="btn-title">Week 9-期中作品展</div></div>
             <div class="menu-btn locked"><div class="btn-tag"><span>STAGE 10</span><span class="lock-icon">🔒</span></div><div class="btn-title">Week 10-未解鎖任務</div></div>
             <div class="menu-btn locked"><div class="btn-tag"><span>STAGE 11</span><span class="lock-icon">🔒</span></div><div class="btn-title">Week 11-未解鎖任務</div></div>
