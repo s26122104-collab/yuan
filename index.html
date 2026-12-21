@@ -305,4 +305,499 @@
             box-shadow: 10px 10px 0px var(--vandyke);
         }
 
-        .menu-btn.unlocked
+        .menu-btn.unlocked.btn-1:hover { background: var(--pink-lavender); color: var(--vandyke); }
+        .menu-btn.unlocked.btn-2:hover { background: var(--reseda-green); color: var(--isabelline); }
+        .menu-btn.unlocked.btn-2:hover .btn-tag { color: var(--isabelline); }
+        .menu-btn.unlocked.btn-3:hover { background: var(--butter-yellow); color: var(--vandyke); }
+       
+        /* Stage 04 Hover 動態懸浮配色 */
+        .menu-btn.unlocked.btn-4:hover { background: #92b07b; color: #ffffff; }
+        .menu-btn.unlocked.btn-4:hover .btn-tag { color: #ffffff; }
+
+        /* Stage 05 Hover 動態懸浮配色 */
+        .menu-btn.unlocked.btn-5:hover { background: #e07a48; color: #ffffff; }
+        .menu-btn.unlocked.btn-5:hover .btn-tag { color: #ffffff; }
+
+        /* Stage 06 Hover 莫蘭迪鼠尾草綠 */
+        .menu-btn.unlocked.btn-6:hover { background: #8FA395; color: #ffffff; }
+        .menu-btn.unlocked.btn-6:hover .btn-tag { color: #ffffff; }
+
+        /* Stage 07 Hover 美式復古天藍 */
+        .menu-btn.unlocked.btn-7:hover { background: #2A6F97; color: #F4EFE6; }
+        .menu-btn.unlocked.btn-7:hover .btn-tag { color: #F4EFE6; }
+
+        /* 已新增：Stage 08 Hover 烘焙暖棕 */
+        .menu-btn.unlocked.btn-8:hover { background: #c48b59; color: #ffffff; }
+        .menu-btn.unlocked.btn-8:hover .btn-tag { color: #ffffff; }
+
+        .menu-btn.unlocked:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px var(--vandyke);
+        }
+
+        .menu-btn.unlocked::after {
+            content: "GO! ➔";
+            position: absolute;
+            bottom: 10px;
+            right: 12px;
+            font-family: 'Changa One', sans-serif;
+            font-size: 0.95rem;
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: all 0.25s ease;
+        }
+
+        .menu-btn.unlocked:hover::after {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .menu-btn.locked {
+            background: var(--locked-bg);
+            border-color: var(--vandyke);
+            color: var(--locked-text);
+            box-shadow: 4px 4px 0px var(--vandyke);
+            cursor: not-allowed;
+            opacity: 0.82;
+        }
+
+        .menu-btn.locked .btn-tag { color: #786f67; }
+        .menu-btn.locked .lock-icon { font-size: 1.25rem; transition: transform 0.3s ease; }
+
+        .menu-btn.locked:hover {
+            transform: translateY(-2px);
+            background: #d0c9c2;
+            box-shadow: 6px 6px 0px var(--vandyke);
+            color: var(--vandyke);
+        }
+
+        .menu-btn.locked:hover .lock-icon {
+            animation: lockShake 0.4s ease-in-out infinite alternate;
+        }
+
+        .menu-btn.locked::before {
+            content: "LOCKED";
+            position: absolute;
+            bottom: 8px;
+            right: 10px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.55rem;
+            color: var(--vandyke);
+            opacity: 0.5;
+        }
+
+        @keyframes lockShake {
+            0% { transform: rotate(-12deg) scale(1.15); }
+            100% { transform: rotate(12deg) scale(1.15); }
+        }
+
+        /* ==========================================
+           MEME GENERATOR MODAL STYLING
+           ========================================== */
+        .font-retro-title { font-family: 'Bebas Neue', cursive; letter-spacing: 2px; }
+        .font-meme { font-family: 'Anton', 'Impact', sans-serif; text-transform: uppercase; letter-spacing: 1px; }
+
+        .retro-box-shadow { box-shadow: 6px 6px 0px var(--retro-black); }
+        .retro-button-shadow {
+            box-shadow: 4px 4px 0px var(--retro-black);
+            transition: all 0.15s ease-in-out;
+        }
+        .retro-button-shadow:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px var(--retro-black);
+        }
+        .retro-button-shadow:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px var(--retro-black);
+        }
+
+        .meme-text-stroke {
+            color: #FFFFFF;
+            -webkit-text-stroke: 2px var(--retro-black);
+            text-shadow:
+                3px 3px 0 var(--retro-black),
+                -3px -3px 0 var(--retro-black),
+                3px -3px 0 var(--retro-black),
+                -3px 3px 0 var(--retro-black),
+                0px 3px 0 var(--retro-black),
+                0px -3px 0 var(--retro-black),
+                3px 0px 0 var(--retro-black),
+                -3px 0px 0 var(--retro-black),
+                4px 4px 8px rgba(0,0,0,0.6);
+            line-height: 1.1;
+            word-break: break-word;
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: #E5E7EB;
+            height: 10px;
+            border-radius: 5px;
+            border: 2px solid var(--retro-black);
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: var(--butter-yellow);
+            border: 2px solid var(--retro-black);
+            cursor: pointer;
+            box-shadow: 2px 2px 0px var(--retro-black);
+        }
+
+        /* ==========================================
+           STAGE 06: PICKONE MORANDI MODAL STYLING
+           ========================================== */
+        .aspect-square-box {
+            aspect-ratio: 1 / 1;
+        }
+        .morandi-shadow {
+            box-shadow: 0 10px 30px -5px rgba(74, 73, 71, 0.08), 0 4px 12px -2px rgba(74, 73, 71, 0.04);
+        }
+        .bar-transition {
+            transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #pickone-modal input, #meme-modal input {
+            user-select: text;
+        }
+
+        @media (max-width: 900px) {
+            .menu-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        }
+
+        @media (max-width: 540px) {
+            body { padding: 20px 12px; }
+            .profile-card { padding: 20px 15px; margin-bottom: 25px; }
+            .profile-name { font-size: 1.9rem; }
+            .menu-grid { grid-template-columns: 1fr; gap: 12px; }
+            .menu-btn { min-height: 90px; padding: 14px; }
+            .btn-title { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 作品集主畫面 -->
+    <div class="container">
+        <!-- 畫面正中央大頭貼與名字區塊 -->
+        <header class="profile-card">
+            <div class="avatar-wrapper">
+                <span class="badge-sticker">PLAYER 1</span>
+                <img src="https://i.postimg.cc/kgfzZNjG/IMG-3407.jpg" alt="大頭貼" class="avatar-img">
+            </div>
+           
+            <h1 class="profile-name">YUAN的作品集</h1>
+            <div class="profile-subtitle">WEB DEV QUEST</div>
+
+            <div class="quest-status">
+                <span>QUEST PROGRESS:</span>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+                <span>8 / 16</span>
+            </div>
+        </header>
+
+        <!-- 16 個按鈕選單 -->
+        <main class="menu-grid">
+           
+            <!-- 按鈕 1 -->
+            <a href="w1/index.html" class="menu-btn unlocked btn-1">
+                <div class="btn-tag">
+                    <span>STAGE 01</span>
+                    <span>★ OPEN</span>
+                </div>
+                <div class="btn-title">Week 1-數位名片</div>
+            </a>
+
+            <!-- 按鈕 2 -->
+            <a href="w2/index.html" class="menu-btn unlocked btn-2">
+                <div class="btn-tag">
+                    <span>STAGE 02</span>
+                    <span>★ OPEN</span>
+                </div>
+                <div class="btn-title">Week 2-今天吃甚麼？</div>
+            </a>
+
+            <!-- 按鈕 3：點擊直接開啟迷因 Modal 跳窗 -->
+            <button onclick="openMemeModal()" class="menu-btn unlocked btn-3 text-left">
+                <div class="btn-tag">
+                    <span>STAGE 03</span>
+                    <span>★ OPEN</span>
+                </div>
+                <div class="btn-title">Week 3-迷因產生器</div>
+            </button>
+
+            <!-- 按鈕 4 (已解鎖) -->
+            <a href="w4/index.html" class="menu-btn unlocked btn-4">
+                <div class="btn-tag">
+                    <span>STAGE 04</span>
+                    <span>★ OPEN</span>
+                </div>
+                <div class="btn-title">Week 4-動態留言板</div>
+            </a>
+
+            <!-- 按鈕 5 (已解鎖) -->
+            <a href="w5/index.html" class="menu-btn unlocked btn-5">
+                <div class="btn-tag">
+                    <span>STAGE 05</span>
+                    <span>★ OPEN</span>
+                </div>
+                <div class="btn-title">Week 5-雲端心電感應 | 多人默契測試</div>
+            </a>
+
+            <!-- 按鈕 6 (已解鎖) -->
+            <a href="w6/index.html" class="menu-btn unlocked btn-6">
+                <div class="btn-tag">
+                    <span>STAGE 06</span>
+                    <span>★ OPEN</span>
+                </div>
+                <div class="btn-title">Week 6-拍照二選一投票器</div>
+            </a>
+
+            <!-- 按鈕 7 (已解鎖：SnapMap 好友自拍足跡地圖) -->
+            <a href="w7/index.html" class="menu-btn unlocked btn-7">
+                <div class="btn-tag">
+                    <span>STAGE 07</span>
+                    <span>★ OPEN</span>
+                </div>
+                <div class="btn-title">Week 7-留下你的蹤跡 | 好友自拍足跡地圖</div>
+            </a>
+            
+            <!-- 按鈕 8 (已解鎖：期末專題) -->
+            <a href="w8/index.html" class="menu-btn unlocked btn-8">
+                <div class="btn-tag">
+                    <span>STAGE 08</span>
+                    <span>★ OPEN</span>
+                </div>
+                <div class="btn-title">Week 8-期末專題-烘焙記事本</div>
+            </a>
+
+            <!-- 按鈕 9 ~ 16 (未解鎖) -->
+            <div class="menu-btn locked"><div class="btn-tag"><span>STAGE 09</span><span class="lock-icon">🔒</span></div><div class="btn-title">Week 9-期中作品展</div></div>
+            <div class="menu-btn locked"><div class="btn-tag"><span>STAGE 10</span><span class="lock-icon">🔒</span></div><div class="btn-title">Week 10-未解鎖任務</div></div>
+            <div class="menu-btn locked"><div class="btn-tag"><span>STAGE 11</span><span class="lock-icon">🔒</span></div><div class="btn-title">Week 11-未解鎖任務</div></div>
+            <div class="menu-btn locked"><div class="btn-tag"><span>STAGE 12</span><span class="lock-icon">🔒</span></div><div class="btn-title">Week 12-未解鎖任務</div></div>
+            <div class="menu-btn locked"><div class="btn-tag"><span>STAGE 13</span><span class="lock-icon">🔒</span></div><div class="btn-title">Week 13-未解鎖任務</div></div>
+            <div class="menu-btn locked"><div class="btn-tag"><span>STAGE 14</span><span class="lock-icon">🔒</span></div><div class="btn-title">Week 14-未解鎖任務</div></div>
+            <div class="menu-btn locked"><div class="btn-tag"><span>STAGE 15</span><span class="lock-icon">🔒</span></div><div class="btn-title">Week 15-未解鎖任務</div></div>
+            <div class="menu-btn locked"><div class="btn-tag"><span>STAGE 16</span><span class="lock-icon">🔒</span></div><div class="btn-title">Week 16-期末專題</div></div>
+
+        </main>
+    </div>
+
+
+    <!-- ==========================================
+         STAGE 03 迷因產生器 (MODAL 互動跳窗)
+         ========================================== -->
+    <div id="meme-modal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+       
+        <div class="bg-[#F6F6F6] border-4 border-[#1A1A1A] rounded-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto p-4 md:p-8 relative retro-box-shadow my-auto">
+           
+            <!-- 關閉按鈕 -->
+            <button onclick="closeMemeModal()" class="absolute top-4 right-4 bg-red-400 hover:bg-red-500 text-white font-bold px-3 py-1 rounded-lg border-2 border-[#1A1A1A] retro-button-shadow z-10 cursor-pointer">
+                ✕ CLOSE
+            </button>
+
+            <!-- 迷因產生器 Header -->
+            <div class="text-center mb-6 pt-2">
+                <div class="inline-block bg-[#EFDE9C] border-4 border-[#1A1A1A] px-6 py-2 rounded-xl retro-box-shadow transform -rotate-1">
+                    <span class="bg-[#727272] text-white text-xs font-bold uppercase tracking-widest px-2 py-0.5 rounded border border-[#1A1A1A] mr-2">STAGE 03</span>
+                    <h2 class="text-3xl md:text-5xl font-retro-title font-black text-[#1A1A1A] inline-block tracking-wide">
+                        VINTAGE MEME FACTORY
+                    </h2>
+                </div>
+                <p class="mt-2 text-xs md:text-sm font-semibold text-[#727272]">美式復古迷因圖產生器</p>
+            </div>
+
+            <!-- 主內容區塊 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+               
+                <!-- 左側控制面板 -->
+                <section class="lg:col-span-5 bg-white border-4 border-[#1A1A1A] rounded-2xl p-5 retro-box-shadow space-y-4">
+                    <div class="border-b-4 border-[#1A1A1A] pb-2 flex justify-between items-center">
+                        <h3 class="text-xl font-retro-title font-bold text-[#1A1A1A]">CONTROLS</h3>
+                        <span class="text-xs bg-[#EFDE9C] border-2 border-[#1A1A1A] px-2 py-0.5 rounded font-bold">STEP BY STEP</span>
+                    </div>
+
+                    <!-- 1. 上傳圖片 -->
+                    <div class="space-y-1">
+                        <label class="block text-xs font-extrabold text-[#1A1A1A] uppercase">📷 1. 上傳迷因底圖</label>
+                        <input type="file" id="image-upload" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+                        <label for="image-upload" class="flex items-center justify-center w-full p-3 border-2 border-dashed border-[#727272] hover:border-[#1A1A1A] bg-[#F6F6F6] hover:bg-[#EFDE9C]/30 rounded-xl cursor-pointer font-bold text-xs text-[#727272] hover:text-[#1A1A1A]">
+                            Click to Upload Image
+                        </label>
+                    </div>
+
+                    <!-- 2. 輸入文字 -->
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-extrabold text-[#1A1A1A] uppercase mb-1">✏️ 上方文字 (Top Text)</label>
+                            <input type="text" id="top-text-input" value="WHEN YOU CODE IN ONE FILE" class="w-full px-3 py-1.5 bg-[#F6F6F6] border-2 border-[#1A1A1A] rounded-lg font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#EFDE9C]" oninput="updateMemeText()" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold text-[#1A1A1A] uppercase mb-1">✏️ 下方文字 (Bottom Text)</label>
+                            <input type="text" id="bottom-text-input" value="AND IT WORKS PERFECTLY" class="w-full px-3 py-1.5 bg-[#F6F6F6] border-2 border-[#1A1A1A] rounded-lg font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#EFDE9C]" oninput="updateMemeText()" />
+                        </div>
+                    </div>
+
+                    <!-- 3. 滑桿參數控制 -->
+                    <div class="space-y-3 pt-2 border-t-2 border-dashed border-[#727272]">
+                        <div>
+                            <div class="flex justify-between text-xs font-black text-[#1A1A1A] mb-1">
+                                <span>🔤 字體大小</span><span id="font-size-val">36px</span>
+                            </div>
+                            <input type="range" id="font-size-slider" min="18" max="72" value="36" oninput="updateMemeStyles()" />
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-black text-[#1A1A1A] mb-1">
+                                <span>⬆️ 上方文字位置</span><span id="top-pos-val">5%</span>
+                            </div>
+                            <input type="range" id="top-pos-slider" min="0" max="40" value="5" oninput="updateMemeStyles()" />
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-black text-[#1A1A1A] mb-1">
+                                <span>⬇️ 下方文字位置</span><span id="bottom-pos-val">5%</span>
+                            </div>
+                            <input type="range" id="bottom-pos-slider" min="0" max="40" value="5" oninput="updateMemeStyles()" />
+                        </div>
+                    </div>
+
+                    <!-- 4. 下載按鈕 -->
+                    <div class="pt-2">
+                        <button onclick="downloadMeme(event)" class="w-full py-3 bg-[#EFDE9C] hover:bg-[#ebd37d] text-[#1A1A1A] font-black text-base border-3 border-[#1A1A1A] rounded-xl retro-button-shadow flex items-center justify-center space-x-2 cursor-pointer">
+                            <span>DOWNLOAD MEME (下載迷因)</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 右側即時預覽區 -->
+                <section class="lg:col-span-7 flex flex-col items-center">
+                    <div class="w-full bg-white border-4 border-[#1A1A1A] rounded-2xl p-4 retro-box-shadow">
+                        <div class="flex justify-between items-center mb-3 pb-1 border-b-2 border-[#1A1A1A]">
+                            <span class="text-xs font-black bg-[#1A1A1A] text-white px-2 py-0.5 rounded">LIVE PREVIEW</span>
+                            <span class="text-xs font-bold text-[#727272]">即時預覽區</span>
+                        </div>
+
+                        <div id="meme-preview" class="relative w-full aspect-square md:min-h-[360px] max-h-[480px] bg-[#F6F6F6] border-4 border-[#1A1A1A] rounded-xl overflow-hidden flex items-center justify-center select-none">
+                            <img id="meme-image" src="https://placehold.co/600x600/727272/FFFFFF?text=UPLOAD+YOUR+IMAGE" alt="Meme Background" class="w-full h-full object-contain pointer-events-none" crossorigin="anonymous" />
+                            <div id="meme-top-text" class="absolute top-[5%] left-0 right-0 px-4 text-center font-meme meme-text-stroke pointer-events-none" style="font-size: 36px;">WHEN YOU CODE IN ONE FILE</div>
+                            <div id="meme-bottom-text" class="absolute bottom-[5%] left-0 right-0 px-4 text-center font-meme meme-text-stroke pointer-events-none" style="font-size: 36px;">AND IT WORKS PERFECTLY</div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ==========================================
+         STAGE 06 拍照二選一投票器 (MODAL 互動跳窗 - 已補全)
+         ========================================== -->
+    <div id="pickone-modal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-morandi-bg border-4 border-[#1A1A1A] rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 md:p-6 relative retro-box-shadow my-auto text-morandi-text">
+
+            <!-- 頂部導覽列 -->
+            <div class="w-full flex items-center justify-between mb-4 px-1">
+                <div class="flex items-center gap-2 cursor-pointer" onclick="resetToCreateMode()" title="建立新投票">
+                    <span class="w-3 h-3 rounded-full bg-morandi-sage inline-block"></span>
+                    <span class="w-3 h-3 rounded-full bg-morandi-clay inline-block -ml-1.5"></span>
+                    <h2 class="text-base md:text-lg font-bold tracking-wider text-morandi-text ml-1">
+                        PickOne <span class="text-xs font-normal text-morandi-muted">拍照二選一</span>
+                    </h2>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <button onclick="closePickOneModal()" class="bg-red-400 hover:bg-red-500 text-white text-xs font-bold px-2.5 py-1 rounded-lg border-2 border-[#1A1A1A] retro-button-shadow cursor-pointer ml-1">
+                        ✕ CLOSE
+                    </button>
+                </div>
+            </div>
+
+            <!-- 主卡片容器 -->
+            <div class="w-full bg-morandi-card rounded-3xl morandi-shadow border border-morandi-sand/80 p-5 md:p-6 text-center space-y-4">
+                <p class="text-sm text-morandi-muted">前往完整獨立頁面體驗拍照二選一投票器：</p>
+                <a href="w6/index.html" class="inline-block w-full py-3 rounded-2xl bg-morandi-sage hover:bg-morandi-sageDark text-white font-bold text-sm transition">
+                    前往 Week 6 完整頁面 ➔
+                </a>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ==========================================
+         JAVASCRIPT 互動控制邏輯 (已補齊完整程式碼)
+         ========================================== -->
+    <script>
+        // --- Stage 03: 迷因產生器 Modal 控制 ---
+        function openMemeModal() {
+            document.getElementById('meme-modal').classList.remove('hidden');
+        }
+
+        function closeMemeModal() {
+            document.getElementById('meme-modal').classList.add('hidden');
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('meme-image').src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateMemeText() {
+            const topVal = document.getElementById('top-text-input').value;
+            const bottomVal = document.getElementById('bottom-text-input').value;
+            document.getElementById('meme-top-text').textContent = topVal;
+            document.getElementById('meme-bottom-text').textContent = bottomVal;
+        }
+
+        function updateMemeStyles() {
+            const fontSize = document.getElementById('font-size-slider').value;
+            const topPos = document.getElementById('top-pos-slider').value;
+            const bottomPos = document.getElementById('bottom-pos-slider').value;
+
+            document.getElementById('font-size-val').textContent = fontSize + 'px';
+            document.getElementById('top-pos-val').textContent = topPos + '%';
+            document.getElementById('bottom-pos-val').textContent = bottomPos + '%';
+
+            const topEl = document.getElementById('meme-top-text');
+            const bottomEl = document.getElementById('meme-bottom-text');
+
+            topEl.style.fontSize = fontSize + 'px';
+            bottomEl.style.fontSize = fontSize + 'px';
+            topEl.style.top = topPos + '%';
+            bottomEl.style.bottom = bottomPos + '%';
+        }
+
+        function downloadMeme(event) {
+            const memePreview = document.getElementById('meme-preview');
+            html2canvas(memePreview, { useCORS: true }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'vintage-meme.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        }
+
+        // --- Stage 06: 拍照二選一 Modal 控制 ---
+        function openPickOneModal() {
+            document.getElementById('pickone-modal').classList.remove('hidden');
+        }
+
+        function closePickOneModal() {
+            document.getElementById('pickone-modal').classList.add('hidden');
+        }
+
+        function resetToCreateMode() {
+            window.location.href = 'w6/index.html';
+        }
+    </script>
+</body>
+</html>
