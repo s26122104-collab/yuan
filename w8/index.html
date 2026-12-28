@@ -51,6 +51,10 @@
       border: 1px dashed rgba(200, 125, 75, 0.35);
       z-index: 5;
     }
+    .tape-sage::before {
+      background: rgba(122, 140, 114, 0.34);
+      border: 1px dashed rgba(122, 140, 114, 0.48);
+    }
     .tab-btn.active {
       background-color: var(--cocoa);
       color: #FFFDF9;
@@ -63,6 +67,27 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+
+  <!-- 全螢幕通關密語門鎖 -->
+  <div id="gate-modal" class="fixed inset-0 z-[100] bg-[#FAF6F0] flex items-center justify-center p-4" style="background-image: radial-gradient(rgba(74, 55, 40, 0.05) 1px, transparent 0); background-size: 20px 20px;">
+    <div class="paper-card rounded-3xl max-w-sm w-full p-8 text-center space-y-5 border-2 border-[#E5D9C8]">
+      <div class="w-16 h-16 mx-auto rounded-full bg-[#4A3728] text-[#FFFDF9] flex items-center justify-center font-serif-tc text-3xl shadow-md">
+        慢
+      </div>
+      <div>
+        <h2 class="font-serif-tc text-2xl font-bold text-[#4A3728]">慢焙時光</h2>
+        <p class="text-[11px] tracking-widest uppercase text-[#7A6352] mt-1">L'Atelier Sucré · 秘密烘焙手帳</p>
+      </div>
+      <p class="text-xs text-[#7A6352]">請輸入通關密語推開烘焙坊的門</p>
+      <div class="space-y-3">
+        <input id="gate-input" type="password" placeholder="輸入通關密語或主廚密碼…" onkeydown="if(event.key==='Enter') unlockGate()" class="w-full px-4 py-2.5 text-center rounded-full border border-[#E5D9C8] bg-[#FFFDF9] text-sm focus:outline-none focus:border-[#C87D4B]" />
+        <p id="gate-error" class="hidden text-xs text-red-600">密語不對喔，再試一次～</p>
+        <button onclick="unlockGate()" class="w-full py-2.5 rounded-full bg-[#C87D4B] text-white text-sm font-medium hover:bg-[#A96436] transition shadow-sm">
+          解鎖進入
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- 頂部標題列 -->
   <header class="sticky top-0 z-30 bg-[#FAF6F0]/95 backdrop-blur border-b border-[#E5D9C8]">
@@ -84,10 +109,10 @@
           <span id="sync-text">準備連線…</span>
         </button>
 
-        <!-- 主廚 / 焙友 視角切換 -->
-        <button id="role-btn" onclick="toggleRole()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#7A8C72] text-white hover:opacity-90 transition shadow-sm">
-          <i data-lucide="chef-hat" class="w-3.5 h-3.5"></i>
-          <span id="role-label">主廚模式</span>
+        <!-- 主廚 / 焙友 狀態與切換 -->
+        <button id="role-btn" onclick="handleRoleClick()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#C87D4B] text-white hover:opacity-90 transition shadow-sm">
+          <i id="role-icon" data-lucide="user" class="w-3.5 h-3.5"></i>
+          <span id="role-label">焙友模式</span>
         </button>
 
         <!-- 備份匯出/匯入 -->
@@ -98,6 +123,9 @@
           <i data-lucide="upload" class="w-4 h-4"></i>
           <input type="file" accept=".json" class="hidden" onchange="importBackup(event)" />
         </label>
+        <button onclick="lockGate()" title="重新上鎖" class="p-1.5 rounded-full border border-[#E5D9C8] bg-[#FFFDF9] hover:bg-[#F5EFE6] text-[#4A3728]">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+        </button>
       </div>
     </div>
 
@@ -118,11 +146,11 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="font-serif-tc text-2xl font-bold">食譜收藏</h2>
-          <p class="text-xs text-[#7A6352]">點開食譜可切換放大版「烘焙模式」，也能一鍵將烤溫時間送入計時器。</p>
+          <p class="text-xs text-[#7A6352]">點開食譜可切換放大版「烘焙模式」；主廚登入後可隨時修改或刪除食譜。</p>
         </div>
         <div class="flex gap-2">
           <input id="recipe-search" type="text" placeholder="搜尋甜點名稱…" oninput="renderRecipes()" class="px-3 py-1.5 text-sm rounded-full border border-[#E5D9C8] bg-[#FFFDF9] focus:outline-none focus:border-[#C87D4B]" />
-          <button id="add-recipe-btn" onclick="openRecipeModal()" class="px-4 py-1.5 rounded-full bg-[#C87D4B] text-white text-sm hover:bg-[#A96436] transition flex items-center gap-1">
+          <button id="add-recipe-btn" onclick="openRecipeModal()" class="hidden px-4 py-1.5 rounded-full bg-[#C87D4B] text-white text-sm hover:bg-[#A96436] transition flex items-center gap-1">
             <i data-lucide="plus" class="w-4 h-4"></i> 新增食譜
           </button>
         </div>
@@ -207,16 +235,14 @@
 
     <!-- 4. 成本計算 -->
     <section id="tab-cost" class="hidden space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="font-serif-tc text-2xl font-bold">食材成本與毛利精算</h2>
-          <p class="text-xs text-[#7A6352]">自動比對食材採購單價，計算每份甜點的真實成本與建議售價毛利率。</p>
-        </div>
+      <div>
+        <h2 class="font-serif-tc text-2xl font-bold">食材成本與毛利精算</h2>
+        <p class="text-xs text-[#7A6352]">自動比對食材採購單價，計算每份甜點的真實成本與建議售價毛利率。</p>
       </div>
       <div class="grid lg:grid-cols-2 gap-5">
         <div class="paper-card rounded-2xl p-5 space-y-3">
           <h3 class="font-serif-tc font-bold text-lg">食材單價庫（主廚管理）</h3>
-          <div id="ingredient-add-bar" class="flex gap-2 flex-wrap">
+          <div id="ingredient-add-bar" class="hidden flex gap-2 flex-wrap">
             <input id="ing-name" type="text" placeholder="食材名稱" class="flex-1 min-w-[100px] px-2.5 py-1.5 rounded-lg border border-[#E5D9C8] text-xs bg-[#FFFDF9]" />
             <input id="ing-price" type="number" placeholder="價格(元)" class="w-20 px-2.5 py-1.5 rounded-lg border border-[#E5D9C8] text-xs bg-[#FFFDF9]" />
             <input id="ing-weight" type="number" placeholder="克數(g)" class="w-20 px-2.5 py-1.5 rounded-lg border border-[#E5D9C8] text-xs bg-[#FFFDF9]" />
@@ -232,26 +258,36 @@
       </div>
     </section>
 
-    <!-- 5. 進化相簿與焙友心得 -->
-    <section id="tab-journal" class="hidden space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="font-serif-tc text-2xl font-bold">試作進化相簿</h2>
-          <p class="text-xs text-[#7A6352]">同一款甜點的照片會自動歸類成專屬相簿，點開即可看到 #1 → #N 的成長時間軸與前後對比。</p>
+    <!-- 5. 進化相簿與心得（主廚與焙友完全分開） -->
+    <section id="tab-journal" class="hidden space-y-10">
+      <!-- 主廚進化史 -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif-tc text-2xl font-bold flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#C87D4B]"></span>
+              主廚試作進化史
+            </h2>
+            <p class="text-xs text-[#7A6352]">主廚專屬的研發紀錄，依甜點名稱自動歸類，點開看 #1 → #N 進化時間軸與配方對比。</p>
+          </div>
+          <button onclick="openJournalModal('official')" id="add-official-btn" class="hidden px-4 py-1.5 rounded-full bg-[#4A3728] text-white text-xs sm:text-sm hover:opacity-90 transition">＋ 新增主廚試作</button>
         </div>
-        <div class="flex gap-2">
-          <button onclick="openJournalModal('official')" id="add-official-btn" class="px-4 py-1.5 rounded-full bg-[#4A3728] text-white text-xs sm:text-sm hover:opacity-90 transition">＋ 新增官方試作</button>
-          <button onclick="openJournalModal('reader')" class="px-4 py-1.5 rounded-full bg-[#C87D4B] text-white text-xs sm:text-sm hover:bg-[#A96436] transition">＋ 分享焙友心得</button>
-        </div>
+        <div id="albums-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
       </div>
 
-      <!-- 相簿列表 -->
-      <div id="albums-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-
-      <!-- 焙友試作心得牆 -->
-      <div class="pt-6 border-t border-[#E5D9C8] space-y-4">
-        <h3 class="font-serif-tc text-xl font-bold">焙友試作心得牆</h3>
-        <div id="reader-notes-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      <!-- 焙友進化史 -->
+      <div class="pt-8 border-t border-[#E5D9C8] space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif-tc text-2xl font-bold flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#7A8C72]"></span>
+              焙友試作進化史
+            </h2>
+            <p class="text-xs text-[#7A6352]">焙友專屬的作品與進化紀錄，依甜點名稱自動歸類，點開即可橫向對比大家的成果與配方。</p>
+          </div>
+          <button onclick="openJournalModal('reader')" class="px-4 py-1.5 rounded-full bg-[#7A8C72] text-white text-xs sm:text-sm hover:opacity-90 transition">＋ 拍照上傳焙友進化史</button>
+        </div>
+        <div id="reader-albums-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
       </div>
     </section>
   </main>
@@ -264,12 +300,13 @@
     </div>
   </div>
 
-  <!-- 新增食譜 彈窗 -->
+  <!-- 新增 / 編輯食譜 彈窗 -->
   <div id="recipe-form-modal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
     <div class="paper-card rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 relative">
       <button onclick="closeModal('recipe-form-modal')" class="absolute top-4 right-4 text-[#7A6352]"><i data-lucide="x" class="w-5 h-5"></i></button>
-      <h3 class="font-serif-tc text-xl font-bold mb-4">新增甜點食譜</h3>
-      <form onsubmit="saveRecipe(event)" class="space-y-3 text-sm">
+      <h3 id="rf-heading" class="font-serif-tc text-xl font-bold mb-4">新增甜點食譜</h3>
+      <form id="recipe-form" onsubmit="saveRecipe(event)" class="space-y-3 text-sm">
+        <input type="hidden" id="rf-id" value="" />
         <input id="rf-title" required placeholder="甜點名稱（例如：經典肉桂捲）" class="w-full px-3 py-2 rounded-lg border border-[#E5D9C8] bg-[#FFFDF9]" />
         <div class="grid grid-cols-3 gap-2">
           <input id="rf-servings" type="number" value="6" placeholder="份數" class="px-3 py-2 rounded-lg border border-[#E5D9C8] bg-[#FFFDF9]" />
@@ -284,7 +321,7 @@
     </div>
   </div>
 
-  <!-- 新增試作 / 焙友心得 彈窗（含直接拍照） -->
+  <!-- 新增主廚 / 焙友 進化紀錄 彈窗（含直接拍照與必填配方/照片） -->
   <div id="journal-form-modal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
     <div class="paper-card rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 relative">
       <button onclick="closeModal('journal-form-modal')" class="absolute top-4 right-4 text-[#7A6352]"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -293,7 +330,7 @@
         <input type="hidden" id="jf-type" value="official" />
         <input id="jf-title" list="recipe-titles-datalist" required placeholder="選擇或輸入甜點名稱（同名自動歸為同相簿）" class="w-full px-3 py-2 rounded-lg border border-[#E5D9C8] bg-[#FFFDF9]" />
         <datalist id="recipe-titles-datalist"></datalist>
-        <input id="jf-author" placeholder="您的暱稱（焙友分享用）" class="w-full px-3 py-2 rounded-lg border border-[#E5D9C8] bg-[#FFFDF9]" />
+        <input id="jf-author" placeholder="您的暱稱（焙友必填）" class="w-full px-3 py-2 rounded-lg border border-[#E5D9C8] bg-[#FFFDF9]" />
         <div class="grid grid-cols-2 gap-2">
           <input id="jf-date" type="date" required class="px-3 py-2 rounded-lg border border-[#E5D9C8] bg-[#FFFDF9]" />
           <select id="jf-rating" class="px-3 py-2 rounded-lg border border-[#E5D9C8] bg-[#FFFDF9]">
@@ -304,18 +341,25 @@
             <option value="1">★☆☆☆☆ (1分)</option>
           </select>
         </div>
-        <textarea id="jf-note" rows="3" placeholder="記錄這次的烤溫微調、口感變化或下次想改進的地方…" class="w-full px-3 py-2 rounded-lg border border-[#E5D9C8] bg-[#FFFDF9]"></textarea>
+        <div>
+          <label class="block text-xs font-bold text-[#7A8C72] mb-1">這次使用的配方（必填，方便大家對比）*</label>
+          <textarea id="jf-recipe" rows="3" required placeholder="例：高筋麵粉 250g、糖 30g、奶油 40g、肉桂粉 10g、180°C 18分" class="w-full px-3 py-2 rounded-lg border border-[#C87D4B]/70 bg-[#FFFDF9] focus:outline-none focus:border-[#C87D4B]"></textarea>
+        </div>
+        <textarea id="jf-note" rows="3" placeholder="記錄這次的口感變化、成功之處或下次想改進的地方…" class="w-full px-3 py-2 rounded-lg border border-[#E5D9C8] bg-[#FFFDF9]"></textarea>
 
-        <!-- 並排：從相簿選擇 / 直接拍照 -->
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <label class="flex items-center justify-center gap-1.5 py-2.5 rounded-lg border border-[#C87D4B] text-[#C87D4B] cursor-pointer hover:bg-[#FAF6F0] text-xs font-medium">
-            <i data-lucide="image" class="w-4 h-4"></i> 從相簿選擇
-            <input type="file" accept="image/*" class="hidden" onchange="handlePhotoSelected(event)" />
-          </label>
-          <label class="flex items-center justify-center gap-1.5 py-2.5 rounded-lg bg-[#C87D4B] text-white cursor-pointer hover:bg-[#A96436] text-xs font-medium">
-            <i data-lucide="camera" class="w-4 h-4"></i> 直接拍照
-            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoSelected(event)" />
-          </label>
+        <!-- 並排：從相簿選擇 / 直接拍照（必填） -->
+        <div class="pt-1">
+          <label class="block text-xs font-bold text-[#7A8C72] mb-1.5">成品照片（必填）*</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center justify-center gap-1.5 py-2.5 rounded-lg border border-[#C87D4B] text-[#C87D4B] cursor-pointer hover:bg-[#FAF6F0] text-xs font-medium">
+              <i data-lucide="image" class="w-4 h-4"></i> 從相簿選擇
+              <input type="file" accept="image/*" class="hidden" onchange="handlePhotoSelected(event)" />
+            </label>
+            <label class="flex items-center justify-center gap-1.5 py-2.5 rounded-lg bg-[#C87D4B] text-white cursor-pointer hover:bg-[#A96436] text-xs font-medium">
+              <i data-lucide="camera" class="w-4 h-4"></i> 直接拍照
+              <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoSelected(event)" />
+            </label>
+          </div>
         </div>
         <img id="jf-preview" class="hidden w-full h-44 object-cover rounded-lg border border-[#E5D9C8]" />
 
@@ -324,11 +368,24 @@
     </div>
   </div>
 
-  <!-- 進化相簿時間軸 彈窗 -->
+  <!-- 主廚 / 焙友 進化時間軸對比 彈窗 -->
   <div id="album-detail-modal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
     <div class="paper-card rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 relative">
       <button onclick="closeModal('album-detail-modal')" class="absolute top-4 right-4 text-[#7A6352]"><i data-lucide="x" class="w-5 h-5"></i></button>
       <div id="album-detail-content"></div>
+    </div>
+  </div>
+
+  <!-- 主廚密碼切換彈窗 -->
+  <div id="chef-login-modal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+    <div class="paper-card rounded-2xl max-w-xs w-full p-6 text-center space-y-4">
+      <h4 class="font-serif-tc text-lg font-bold">切換為主廚模式</h4>
+      <input id="chef-pw-input" type="password" placeholder="輸入主廚密碼…" onkeydown="if(event.key==='Enter') verifyChefSwitch()" class="w-full px-3 py-2 text-center rounded-full border border-[#E5D9C8] bg-[#FFFDF9] text-sm" />
+      <p id="chef-pw-error" class="hidden text-xs text-red-600">密碼錯誤</p>
+      <div class="flex justify-center gap-2">
+        <button onclick="closeModal('chef-login-modal')" class="px-4 py-1.5 rounded-full border border-[#E5D9C8] text-xs">取消</button>
+        <button onclick="verifyChefSwitch()" class="px-4 py-1.5 rounded-full bg-[#7A8C72] text-white text-xs">解鎖</button>
+      </div>
     </div>
   </div>
 
@@ -345,11 +402,16 @@
   </div>
 
   <script>
+    // ===== 密碼與雲端設定區（你可以隨時修改引號裡的內容） =====
+    const GUEST_PASSCODE = "sweet2026"; // 焙友通關密語
+    const CHEF_PASSWORD  = "1234";      // 主廚管理密碼
     const GAS_URL = "https://script.google.com/macros/s/AKfycbzCYtyDzrMv4H1lYJdUBRso6iAmDP9dta4rZTz0AtXIsekZdL5rlTiSdbe9cGfJ0PCiFg/exec";
-    const STORAGE_KEY = "slow_bake_atelier_state_v2";
+    // =========================================================
+
+    const STORAGE_KEY = "slow_bake_atelier_state_v7";
     const MY_NAME_KEY = "slow_bake_my_name";
 
-    let isChef = true;
+    let isChef = false;
     let currentPhotoBase64 = "";
     let pendingDeleteAction = null;
     let timers = [];
@@ -415,6 +477,7 @@
           title: "經典肉桂捲",
           date: "2026-12-20",
           rating: 4,
+          recipe: "高筋麵粉 250g、鮮奶 140g、奶油 40g、白糖 30g、肉桂粉 8g\n180°C 烤 18 分",
           note: "#1 初次試作，捲得稍微鬆了一點，下次糖粉要再均勻些。",
           photo: ""
         },
@@ -423,7 +486,8 @@
           title: "經典肉桂捲",
           date: "2026-12-26",
           rating: 5,
-          note: "#2 改用黑糖加倍肉桂，180°C 烤 18 分鐘表面金黃超香！",
+          recipe: "高筋麵粉 250g、鮮奶 140g、奶油 45g、黑糖 35g、肉桂粉 12g\n180°C 烤 18 分",
+          note: "#2 改用黑糖加倍肉桂，表面金黃超香！",
           photo: ""
         }
       ],
@@ -434,7 +498,8 @@
           author: "小雨",
           date: "2026-12-25",
           rating: 5,
-          note: "過篩兩次真的超滑嫩，家人一下就吃光了！",
+          recipe: "鮮奶油 250g、鮮奶 100g、蛋黃 60g、糖 40g（減糖）\n150°C 水浴 35 分",
+          note: "過篩兩次真的超滑嫩，減糖 5g 也很剛好！",
           photo: ""
         }
       ]
@@ -442,6 +507,69 @@
 
     let appState = loadLocalState();
 
+    // ===== 門鎖與身分控制 =====
+    function unlockGate() {
+      const input = document.getElementById("gate-input").value.trim();
+      const err = document.getElementById("gate-error");
+      if (input === CHEF_PASSWORD) {
+        sessionStorage.setItem("atelier_unlocked", "chef");
+        isChef = true;
+        err.classList.add("hidden");
+        document.getElementById("gate-modal").classList.add("hidden");
+        applyRoleUI();
+      } else if (input === GUEST_PASSCODE) {
+        sessionStorage.setItem("atelier_unlocked", "guest");
+        isChef = false;
+        err.classList.add("hidden");
+        document.getElementById("gate-modal").classList.add("hidden");
+        applyRoleUI();
+      } else {
+        err.classList.remove("hidden");
+      }
+    }
+
+    function lockGate() {
+      sessionStorage.removeItem("atelier_unlocked");
+      document.getElementById("gate-input").value = "";
+      document.getElementById("gate-error").classList.add("hidden");
+      document.getElementById("gate-modal").classList.remove("hidden");
+    }
+
+    function handleRoleClick() {
+      if (isChef) {
+        isChef = false;
+        sessionStorage.setItem("atelier_unlocked", "guest");
+        applyRoleUI();
+      } else {
+        document.getElementById("chef-pw-input").value = "";
+        document.getElementById("chef-pw-error").classList.add("hidden");
+        document.getElementById("chef-login-modal").classList.remove("hidden");
+      }
+    }
+
+    function verifyChefSwitch() {
+      if (document.getElementById("chef-pw-input").value.trim() === CHEF_PASSWORD) {
+        isChef = true;
+        sessionStorage.setItem("atelier_unlocked", "chef");
+        closeModal("chef-login-modal");
+        applyRoleUI();
+      } else {
+        document.getElementById("chef-pw-error").classList.remove("hidden");
+      }
+    }
+
+    function applyRoleUI() {
+      document.getElementById("role-label").textContent = isChef ? "主廚模式（登出）" : "焙友模式（主廚登入）";
+      document.getElementById("role-btn").className =
+        "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-white hover:opacity-90 transition shadow-sm " +
+        (isChef ? "bg-[#7A8C72]" : "bg-[#C87D4B]");
+      document.getElementById("add-recipe-btn").classList.toggle("hidden", !isChef);
+      document.getElementById("add-official-btn").classList.toggle("hidden", !isChef);
+      document.getElementById("ingredient-add-bar").classList.toggle("hidden", !isChef);
+      renderAll();
+    }
+
+    // ===== 雲端與本機儲存 =====
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -499,18 +627,6 @@
       }
     }
 
-    function toggleRole() {
-      isChef = !isChef;
-      document.getElementById("role-label").textContent = isChef ? "主廚模式" : "焙友模式";
-      document.getElementById("role-btn").className =
-        "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-white hover:opacity-90 transition shadow-sm " +
-        (isChef ? "bg-[#7A8C72]" : "bg-[#C87D4B]");
-      document.getElementById("add-recipe-btn").classList.toggle("hidden", !isChef);
-      document.getElementById("add-official-btn").classList.toggle("hidden", !isChef);
-      document.getElementById("ingredient-add-bar").classList.toggle("hidden", !isChef);
-      renderAll();
-    }
-
     function switchTab(tab) {
       ["recipes", "scale", "timer", "cost", "journal"].forEach(id => {
         document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
@@ -528,8 +644,8 @@
       renderSelectOptions();
       renderIngredients();
       renderCostSummary();
-      renderAlbums();
-      renderReaderNotes();
+      renderChefAlbums();
+      renderReaderAlbums();
       lucide.createIcons();
     }
 
@@ -540,6 +656,7 @@
       document.getElementById("recipe-titles-datalist").innerHTML = appState.recipes.map(r => `<option value="${r.title}">`).join("");
     }
 
+    // ===== 食譜收藏與編輯 =====
     function renderRecipes() {
       const q = (document.getElementById("recipe-search").value || "").toLowerCase();
       const list = appState.recipes.filter(r => r.title.toLowerCase().includes(q));
@@ -548,7 +665,11 @@
           <div>
             <div class="flex justify-between items-start gap-2">
               <h3 class="font-serif-tc text-lg font-bold">${r.title}</h3>
-              ${isChef ? `<button onclick="event.stopPropagation(); confirmDeleteRecipe('${r.id}')" class="text-[#7A6352] hover:text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ""}
+              ${isChef ? `
+                <div class="flex gap-1.5">
+                  <button onclick="event.stopPropagation(); openRecipeModal('${r.id}')" title="修改食譜" class="text-[#7A6352] hover:text-[#C87D4B]"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                  <button onclick="event.stopPropagation(); confirmDeleteRecipe('${r.id}')" title="刪除食譜" class="text-[#7A6352] hover:text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>` : ""}
             </div>
             <p class="text-xs text-[#7A6352] mt-1">${r.servings} 份 · ${r.temp}°C / ${r.time} 分鐘</p>
             <div class="mt-3 flex flex-wrap gap-1.5">
@@ -571,8 +692,9 @@
       document.getElementById("recipe-detail-content").innerHTML = `
         <h2 class="font-serif-tc text-2xl font-bold">${r.title}</h2>
         <p class="text-xs text-[#7A6352] mt-1">${r.servings} 份 · ${r.temp}°C 烘烤 ${r.time} 分鐘</p>
-        <div class="mt-4 flex gap-2">
+        <div class="mt-4 flex gap-2 flex-wrap">
           <button onclick="quickAddTimer('${r.title}', ${r.time}); closeModal('recipe-detail-modal'); switchTab('timer');" class="px-4 py-1.5 rounded-full bg-[#C87D4B] text-white text-xs">一鍵送進計時器（${r.time}分）</button>
+          ${isChef ? `<button onclick="closeModal('recipe-detail-modal'); openRecipeModal('${r.id}');" class="px-4 py-1.5 rounded-full border border-[#4A3728] text-[#4A3728] text-xs hover:bg-[#F5EFE6]">✎ 修改這道食譜</button>` : ""}
         </div>
         <div class="mt-5 grid sm:grid-cols-2 gap-4">
           <div class="bg-[#FAF6F0] p-4 rounded-xl">
@@ -587,26 +709,49 @@
           </div>
         </div>
         <div class="mt-6 pt-4 border-t border-[#E5D9C8]">
-          <h4 class="font-serif-tc font-bold mb-2">焙友試作心得（${notes.length}）</h4>
-          ${notes.length ? notes.map(n => `<div class="text-xs bg-[#FFFDF9] border border-[#E5D9C8] rounded-lg p-3 mb-2"><strong>${n.author || '焙友'}</strong> · ${'★'.repeat(n.rating)} — ${n.note}</div>`).join("") : `<p class="text-xs text-[#7A6352]">尚無焙友分享，歡迎來搶頭香！</p>`}
+          <h4 class="font-serif-tc font-bold mb-2">焙友試作紀錄（${notes.length}）</h4>
+          ${notes.length ? notes.map(n => `
+            <div class="text-xs bg-[#FFFDF9] border border-[#E5D9C8] rounded-lg p-3 mb-2 space-y-1">
+              <div><strong>${n.author || '焙友'}</strong> · <span class="text-amber-600">${'★'.repeat(n.rating)}</span></div>
+              ${n.recipe ? `<div class="bg-[#FAF6F0] rounded p-2 whitespace-pre-line"><span class="font-bold text-[#7A8C72]">配方：</span>${n.recipe}</div>` : ""}
+              <div>${n.note || ''}</div>
+            </div>
+          `).join("") : `<p class="text-xs text-[#7A6352]">尚無焙友分享，歡迎來搶頭香！</p>`}
         </div>
       `;
       document.getElementById("recipe-detail-modal").classList.remove("hidden");
     }
 
-    function openRecipeModal() {
+    function openRecipeModal(editId = "") {
+      document.getElementById("recipe-form").reset();
+      document.getElementById("rf-id").value = editId;
+      if (editId) {
+        const r = appState.recipes.find(x => x.id === editId);
+        if (!r) return;
+        document.getElementById("rf-heading").textContent = "修改甜點食譜";
+        document.getElementById("rf-title").value = r.title;
+        document.getElementById("rf-servings").value = r.servings;
+        document.getElementById("rf-temp").value = r.temp;
+        document.getElementById("rf-time").value = r.time;
+        document.getElementById("rf-price").value = r.price || 85;
+        document.getElementById("rf-ingredients").value = r.ingredients.map(i => `${i.name} ${i.amount}`).join("\n");
+        document.getElementById("rf-steps").value = r.steps.join("\n");
+      } else {
+        document.getElementById("rf-heading").textContent = "新增甜點食譜";
+      }
       document.getElementById("recipe-form-modal").classList.remove("hidden");
     }
 
     function saveRecipe(e) {
       e.preventDefault();
+      const editId = document.getElementById("rf-id").value;
       const ings = document.getElementById("rf-ingredients").value.trim().split("\n").map(line => {
         const parts = line.trim().split(/\s+/);
         return { name: parts[0], amount: parseFloat(parts[1]) || 0 };
       }).filter(i => i.name);
       const steps = document.getElementById("rf-steps").value.trim().split("\n").filter(Boolean);
-      appState.recipes.unshift({
-        id: "r" + Date.now(),
+      const payload = {
+        id: editId || ("r" + Date.now()),
         title: document.getElementById("rf-title").value.trim(),
         servings: parseInt(document.getElementById("rf-servings").value) || 4,
         temp: parseInt(document.getElementById("rf-temp").value) || 180,
@@ -614,7 +759,13 @@
         price: parseInt(document.getElementById("rf-price").value) || 85,
         ingredients: ings,
         steps
-      });
+      };
+      if (editId) {
+        const idx = appState.recipes.findIndex(r => r.id === editId);
+        if (idx !== -1) appState.recipes[idx] = payload;
+      } else {
+        appState.recipes.unshift(payload);
+      }
       closeModal("recipe-form-modal");
       e.target.reset();
       renderAll();
@@ -630,7 +781,7 @@
       document.getElementById("delete-confirm-modal").classList.remove("hidden");
     }
 
-    // 換算邏輯
+    // ===== 材料換算 =====
     function updateScaleFromSlider(val) {
       document.getElementById("scale-factor-text").textContent = parseFloat(val).toFixed(1) + "×";
       renderScaleTable();
@@ -665,7 +816,7 @@
       `).join("");
     }
 
-    // 計時器邏輯
+    // ===== 烘焙計時器 =====
     function playChime() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -745,7 +896,7 @@
       }).join("");
     }
 
-    // 成本計算
+    // ===== 成本計算 =====
     function addIngredient() {
       const name = document.getElementById("ing-name").value.trim();
       const price = parseFloat(document.getElementById("ing-price").value);
@@ -761,7 +912,7 @@
     }
 
     function renderIngredients() {
-      document.getElementById("ingredients-list").innerHTML = appState.ingredients.map((i, idx) => `
+      document.getElementById("ingredients-list").innerHTML = appState.ingredients.map(i => `
         <div class="py-2 flex justify-between items-center">
           <span>${i.name} <span class="text-xs text-[#7A6352]">(${i.price}元 / ${i.weight}g)</span></span>
           <span class="text-xs text-[#C87D4B]">$${(i.price / i.weight).toFixed(2)}/g</span>
@@ -793,15 +944,19 @@
       `;
     }
 
-    // 進化相簿與拍照
+    // ===== 主廚進化史 & 焙友進化史（完全分開，各自歸類成相簿） =====
     function openJournalModal(type, presetTitle = "") {
       currentPhotoBase64 = "";
       document.getElementById("jf-preview").classList.add("hidden");
       document.getElementById("jf-type").value = type;
-      document.getElementById("jf-heading").textContent = type === "official" ? "新增官方試作進化紀錄" : "分享焙友試作心得";
+      document.getElementById("jf-heading").textContent = type === "official" ? "新增主廚試作進化紀錄" : "拍照上傳焙友進化史";
       document.getElementById("jf-title").value = presetTitle;
-      document.getElementById("jf-author").classList.toggle("hidden", type === "official");
-      document.getElementById("jf-author").value = localStorage.getItem(MY_NAME_KEY) || "";
+      document.getElementById("jf-recipe").value = "";
+      document.getElementById("jf-note").value = "";
+      const authorEl = document.getElementById("jf-author");
+      authorEl.classList.toggle("hidden", type === "official");
+      authorEl.required = (type !== "official");
+      authorEl.value = localStorage.getItem(MY_NAME_KEY) || "";
       document.getElementById("jf-date").value = new Date().toISOString().split("T")[0];
       document.getElementById("journal-form-modal").classList.remove("hidden");
       lucide.createIcons();
@@ -832,12 +987,17 @@
 
     function saveJournalEntry(e) {
       e.preventDefault();
+      if (!currentPhotoBase64) {
+        alert("請先拍照或從相簿選擇一張成品照片喔！");
+        return;
+      }
       const type = document.getElementById("jf-type").value;
       const entry = {
         id: (type === "official" ? "j" : "n") + Date.now(),
         title: document.getElementById("jf-title").value.trim(),
         date: document.getElementById("jf-date").value,
         rating: parseInt(document.getElementById("jf-rating").value) || 5,
+        recipe: document.getElementById("jf-recipe").value.trim(),
         note: document.getElementById("jf-note").value.trim(),
         photo: currentPhotoBase64
       };
@@ -847,86 +1007,121 @@
         const author = document.getElementById("jf-author").value.trim() || "焙友";
         localStorage.setItem(MY_NAME_KEY, author);
         entry.author = author;
-        appState.readerNotes.unshift(entry);
+        appState.readerNotes.push(entry);
       }
       closeModal("journal-form-modal");
       document.getElementById("journal-form").reset();
-      renderAlbums();
-      renderReaderNotes();
+      renderChefAlbums();
+      renderReaderAlbums();
       pushToCloud();
     }
 
-    function renderAlbums() {
+    // 主廚進化相簿卡片
+    function renderChefAlbums() {
       const grouped = {};
       appState.journal.forEach(item => {
         if (!grouped[item.title]) grouped[item.title] = [];
         grouped[item.title].push(item);
       });
-      document.getElementById("albums-grid").innerHTML = Object.entries(grouped).map(([title, items]) => {
+      const entries = Object.entries(grouped);
+      document.getElementById("albums-grid").innerHTML = entries.length ? entries.map(([title, items]) => {
         items.sort((a, b) => a.date.localeCompare(b.date));
         const latest = items[items.length - 1];
         const maxRating = Math.max(...items.map(i => i.rating || 5));
         return `
-          <div class="tape paper-card rounded-xl p-4 pt-6 cursor-pointer hover:shadow-md transition" onclick="openAlbumDetail('${title.replace(/'/g, "\\'")}')">
+          <div class="tape paper-card rounded-xl p-4 pt-6 cursor-pointer hover:shadow-md transition" onclick="openAlbumDetail('official', '${title.replace(/'/g, "\\'")}')">
             ${latest.photo
               ? `<img src="${latest.photo}" class="w-full h-40 object-cover rounded-lg mb-3 border border-[#E5D9C8]" />`
-              : `<div class="w-full h-40 rounded-lg mb-3 bg-[#F5EFE6] flex items-center justify-center text-[#7A6352] text-xs">尚無照片（點擊新增）</div>`
+              : `<div class="w-full h-40 rounded-lg mb-3 bg-[#F5EFE6] flex items-center justify-center text-[#7A6352] text-xs">尚無照片（點擊查看）</div>`
             }
             <h4 class="font-serif-tc font-bold text-lg">${title}</h4>
-            <p class="text-xs text-[#7A6352] mt-1">累積 ${items.length} 次試作 · 最高 ${'★'.repeat(maxRating)}</p>
+            <p class="text-xs text-[#7A6352] mt-1">主廚累積 ${items.length} 次試作 · 最高 ${'★'.repeat(maxRating)}</p>
           </div>
         `;
-      }).join("");
+      }).join("") : `<p class="text-xs text-[#7A6352]">尚無主廚試作相簿。</p>`;
     }
 
-    function openAlbumDetail(title) {
-      const items = appState.journal.filter(j => j.title === title).sort((a, b) => a.date.localeCompare(b.date));
+    // 焙友進化相簿卡片（獨立於主廚）
+    function renderReaderAlbums() {
+      const grouped = {};
+      appState.readerNotes.forEach(item => {
+        if (!grouped[item.title]) grouped[item.title] = [];
+        grouped[item.title].push(item);
+      });
+      const entries = Object.entries(grouped);
+      document.getElementById("reader-albums-grid").innerHTML = entries.length ? entries.map(([title, items]) => {
+        items.sort((a, b) => a.date.localeCompare(b.date));
+        const latest = items[items.length - 1];
+        const maxRating = Math.max(...items.map(i => i.rating || 5));
+        return `
+          <div class="tape tape-sage paper-card rounded-xl p-4 pt-6 cursor-pointer hover:shadow-md transition" onclick="openAlbumDetail('reader', '${title.replace(/'/g, "\\'")}')">
+            ${latest.photo
+              ? `<img src="${latest.photo}" class="w-full h-40 object-cover rounded-lg mb-3 border border-[#E5D9C8]" />`
+              : `<div class="w-full h-40 rounded-lg mb-3 bg-[#F0F4EE] flex items-center justify-center text-[#7A8C72] text-xs">尚無照片（點擊查看）</div>`
+            }
+            <h4 class="font-serif-tc font-bold text-lg">${title}</h4>
+            <p class="text-xs text-[#7A8C72] mt-1">焙友累積 ${items.length} 筆進化 · 最高 ${'★'.repeat(maxRating)}</p>
+          </div>
+        `;
+      }).join("") : `<p class="text-xs text-[#7A6352]">尚無焙友試作相簿，快來拍照搶頭香！</p>`;
+    }
+
+    // 共用時間軸彈窗（依 type 區分「主廚進化史」或「焙友進化史」）
+    function openAlbumDetail(type, title) {
+      const isOfficial = (type === "official");
+      const source = isOfficial ? appState.journal : appState.readerNotes;
+      const items = source.filter(x => x.title === title).sort((a, b) => a.date.localeCompare(b.date));
+      const myName = localStorage.getItem(MY_NAME_KEY) || "";
+      const accent = isOfficial ? "text-[#C87D4B]" : "text-[#7A8C72]";
+      const btnBg = isOfficial ? "bg-[#C87D4B]" : "bg-[#7A8C72]";
+      const label = isOfficial ? "主廚進化史" : "焙友進化史";
+
       document.getElementById("album-detail-content").innerHTML = `
         <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
           <div>
-            <h3 class="font-serif-tc text-2xl font-bold">${title} · 進化時間軸</h3>
-            <p class="text-xs text-[#7A6352]">共 ${items.length} 次試作紀錄</p>
+            <h3 class="font-serif-tc text-2xl font-bold">${title} · ${label}</h3>
+            <p class="text-xs text-[#7A6352]">共 ${items.length} 筆紀錄（橫向滑動對比照片與配方）</p>
           </div>
-          ${isChef ? `<button onclick="closeModal('album-detail-modal'); openJournalModal('official', '${title.replace(/'/g, "\\'")}');" class="px-3 py-1.5 rounded-full bg-[#C87D4B] text-white text-xs">＋ 新增下一次試作</button>` : ""}
+          ${(isOfficial && isChef) || !isOfficial ? `<button onclick="closeModal('album-detail-modal'); openJournalModal('${type}', '${title.replace(/'/g, "\\'")}');" class="px-3 py-1.5 rounded-full ${btnBg} text-white text-xs">＋ 新增下一次試作</button>` : ""}
         </div>
         <div class="flex gap-4 overflow-x-auto pb-3">
-          ${items.map((item, idx) => `
-            <div class="min-w-[240px] max-w-[260px] paper-card rounded-xl p-3 flex-shrink-0">
-              <div class="text-xs font-bold text-[#C87D4B] mb-1">#${idx + 1} · ${item.date}</div>
-              ${item.photo
-                ? `<img src="${item.photo}" class="w-full h-36 object-cover rounded-lg mb-2" />`
-                : `<div class="w-full h-36 rounded-lg bg-[#F5EFE6] flex items-center justify-center text-xs text-[#7A6352] mb-2">無照片</div>`
-              }
-              <div class="text-xs text-amber-600 mb-1">${'★'.repeat(item.rating)}</div>
-              <p class="text-xs text-[#4A3728]">${item.note || ''}</p>
-            </div>
-          `).join("")}
+          ${items.map((item, idx) => {
+            const canDelete = isOfficial ? isChef : (isChef || (myName && item.author === myName));
+            return `
+              <div class="min-w-[240px] max-w-[270px] paper-card rounded-xl p-3 flex-shrink-0 relative">
+                ${canDelete ? `<button onclick="confirmDeleteEntry('${type}', '${item.id}', '${title.replace(/'/g, "\\'")}')" title="刪除這筆紀錄" class="absolute top-2.5 right-2.5 text-[#7A6352] hover:text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ""}
+                <div class="text-xs font-bold ${accent} mb-1">#${idx + 1} · ${item.date}${!isOfficial && item.author ? ` · ${item.author}` : ""}</div>
+                ${item.photo
+                  ? `<img src="${item.photo}" class="w-full h-36 object-cover rounded-lg mb-2" />`
+                  : `<div class="w-full h-36 rounded-lg bg-[#F5EFE6] flex items-center justify-center text-xs text-[#7A6352] mb-2">無照片</div>`
+                }
+                <div class="text-xs text-amber-600 mb-1">${'★'.repeat(item.rating)}</div>
+                ${item.recipe ? `<div class="text-[11px] bg-[#FAF6F0] border border-[#E5D9C8] rounded-lg p-2 mb-2 whitespace-pre-line text-[#4A3728]"><span class="font-bold text-[#7A8C72]">配方：</span>\n${item.recipe}</div>` : ""}
+                <p class="text-xs text-[#4A3728]">${item.note || ''}</p>
+              </div>
+            `;
+          }).join("")}
         </div>
       `;
       document.getElementById("album-detail-modal").classList.remove("hidden");
-    }
-
-    function renderReaderNotes() {
-      const myName = localStorage.getItem(MY_NAME_KEY) || "";
-      document.getElementById("reader-notes-grid").innerHTML = appState.readerNotes.map(n => {
-        const canDelete = isChef || (myName && n.author === myName);
-        return `
-          <div class="paper-card rounded-xl p-4 relative">
-            ${canDelete ? `<button onclick="confirmDeleteNote('${n.id}')" title="刪除分享" class="absolute top-3 right-3 text-[#7A6352] hover:text-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ""}
-            <div class="text-xs text-[#7A6352] mb-1">${n.title} · ${n.date}</div>
-            <div class="font-bold text-sm">${n.author || '焙友'} <span class="text-amber-600 ml-1">${'★'.repeat(n.rating)}</span></div>
-            ${n.photo ? `<img src="${n.photo}" class="w-full h-36 object-cover rounded-lg my-2 border border-[#E5D9C8]" />` : ""}
-            <p class="text-xs text-[#4A3728] mt-1">${n.note || ''}</p>
-          </div>
-        `;
-      }).join("");
       lucide.createIcons();
     }
 
-    function confirmDeleteNote(id) {
+    function confirmDeleteEntry(type, id, title) {
       pendingDeleteAction = () => {
-        appState.readerNotes = appState.readerNotes.filter(n => n.id !== id);
-        renderReaderNotes();
+        if (type === "official") {
+          appState.journal = appState.journal.filter(j => j.id !== id);
+        } else {
+          appState.readerNotes = appState.readerNotes.filter(n => n.id !== id);
+        }
+        renderChefAlbums();
+        renderReaderAlbums();
+        const remaining = (type === "official" ? appState.journal : appState.readerNotes).filter(x => x.title === title);
+        if (remaining.length > 0) {
+          openAlbumDetail(type, title);
+        } else {
+          closeModal("album-detail-modal");
+        }
         pushToCloud();
       };
       document.getElementById("delete-confirm-modal").classList.remove("hidden");
@@ -968,7 +1163,15 @@
     }
 
     // 初始化
-    renderAll();
+    const savedRole = sessionStorage.getItem("atelier_unlocked");
+    if (savedRole === "chef") {
+      isChef = true;
+      document.getElementById("gate-modal").classList.add("hidden");
+    } else if (savedRole === "guest") {
+      isChef = false;
+      document.getElementById("gate-modal").classList.add("hidden");
+    }
+    applyRoleUI();
     syncFromCloud();
   </script>
 </body>
